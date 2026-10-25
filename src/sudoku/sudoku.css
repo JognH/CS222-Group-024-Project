@@ -19,9 +19,35 @@ main {
 }
 
 #sudoku-board {
+    display: grid;
+    grid-template-columns: repeat(9, 45px);
+    justify-content: center;
     margin: 30px auto;
-    padding: 30px;
-    width: 400px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
+}
+
+.sudoku-cell {
+    width: 45px;
+    height: 45px;
+    border: 1px solid black;
+    box-sizing: border-box;
+}
+
+.sudoku-cell:nth-child(3n) {
+    border-right: 3px solid black;
+}
+
+.sudoku-cell:nth-child(9n + 1) {
+    border-left: 3px solid black;
+}
+
+.sudoku-cell:nth-child(n + 1):nth-child(-n + 9),
+.sudoku-cell:nth-child(n + 28):nth-child(-n + 36),
+.sudoku-cell:nth-child(n + 55):nth-child(-n + 63) {
+    border-top: 3px solid black;
+}
+
+.sudoku-cell:nth-child(n + 19):nth-child(-n + 27),
+.sudoku-cell:nth-child(n + 46):nth-child(-n + 54),
+.sudoku-cell:nth-child(n + 73):nth-child(-n + 81) {
+    border-bottom: 3px solid black;
 }
