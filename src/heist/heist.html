@@ -5,27 +5,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Heist - Daily Puzzle Hub</title>
+    <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="heist.css">
 </head>
 
 <body>
     <header>
         <h1>Heist</h1>
-        <a href="../index.html">Back to Home</a>
+        <a class="back-link" href="../index.html">Back to Home</a>
     </header>
     <main>
-        <h2>Today's Heist</h2>
+        <!-- intro -->
+        <h2 id="heist-title">Today's Heist</h2>
 
         <p>
-            Grab the most amount of loot in the least amount of moves!
+            Climb the ladder out to escape.
         </p>
 
-        <p id="move-count">Moves: 0</p>
+        <p class="controls">
+            Arrow keys / WASD to move &middot; Space to wait &middot; R to restart
+        </p>
 
+        <!-- stats -->
+        <div class="stats">
+            <span id="move-count">Turns: 0</span>
+        </div>
+
+        <!-- board -->
         <div id="game-board"></div>
 
-        <button id="restart">Restart</button>
+        <!-- buttons -->
+        <div class="game-controls">
+            <button id="restart">Restart</button>
+        </div>
+
+        <!-- Win/lose popup, opened by heist.js when a run ends -->
+        <dialog id="result-dialog" aria-labelledby="result-title">
+            <h2 id="result-title"></h2>
+            <p id="status"></p>
+            <div class="dialog-buttons">
+                <button id="try-again" type="button">Try again (R)</button>
+                <button id="close-result" type="button">Close</button>
+            </div>
+        </dialog>
     </main>
+    <!-- scripts -->
+    <script src="assets/sprites.js"></script>
+    <script src="game.js"></script>
     <script src="heist.js"></script>
 </body>
 
