@@ -14,6 +14,13 @@ const TILE_SPRITES = {
     E: "exit",
 };
 
+const ARROWS = {
+    up: "▲",
+    down: "▼",
+    left: "◀",
+    right: "▶",
+};
+
 function spriteElement(name, scale = SPRITE_SCALE) {
     const width = SPRITE_CELL_W * scale;
     const height = SPRITE_CELL_H * scale;
@@ -39,7 +46,23 @@ const LEVEL = {
         "#...#..E#",
         "#########",
     ],
-    guards: [],
+    guards: [
+        {
+            type: "moving",
+            route: [
+                [3, 3],
+                [3, 4],
+                [3, 5],
+                [4, 5],
+                [5, 5],
+                [6, 5],
+                [6, 4],
+                [6, 3],
+                [5, 3],
+                [4, 3],
+            ],
+        },
+    ],
 };
 
 // game state
@@ -50,9 +73,12 @@ let thief_faces_left = false;
 
 // win lose
 function showResult() {
+    const escaped = game.status === "escaped";
     result_dialog.className = game.status;
-    result_title_element.textContent = "🎉 Escaped!";
-    status_element.textContent = `Escaped in ${game.turn} turns.`;
+    result_title_element.textContent = escaped ? "🎉 Escaped!" : "🚨 Caught!";
+    status_element.textContent = escaped
+        ? `Escaped in ${game.turn} turns.`
+        : `A guard spotted you on turn ${game.turn}.`;
 
     if (!result_dialog.open) result_dialog.showModal();
 }
@@ -72,6 +98,22 @@ function renderStatus() {
 function drawBoard() {
     board_element.innerHTML = "";
 
+    const poses_now = guardPoses(map, game.guards);
+    const poses_next = guardPoses(map, advanceGuards(game.guards));
+    const toKeys = (poses) =>
+        new Set(
+            poses
+                .flatMap((pose) => visionTiles(map, pose))
+                .map(([r, c]) => `${r},${c}`),
+        );
+    const seen_now = toKeys(poses_now);
+    const seen_next = toKeys(poses_next);
+    const route_tiles = new Set(
+        map.guards
+            .filter((guard) => guard.type === "moving")
+            .flatMap((guard) => guard.route.map(([r, c]) => `${r},${c}`)),
+    );
+
     const pieces_layer = document.createElement("div");
     pieces_layer.classList.add("pieces");
 
@@ -85,14 +127,40 @@ function drawBoard() {
             const tile_sprite = spriteElement(TILE_SPRITES[tile] ?? "floor");
             cell.appendChild(tile_sprite);
 
+            const overlay = document.createElement("div");
+            overlay.classList.add("overlay");
+            cell.appendChild(overlay);
+
+            const pos = `${row},${col}`;
+            if (route_tiles.has(pos)) {
+                cell.classList.add("route");
+            }
+            if (seen_now.has(pos)) {
+                cell.classList.add("vision");
+            } else if (seen_next.has(pos)) {
+                cell.classList.add("vision-next");
+            }
+
             const slot = document.createElement("div");
             slot.classList.add("slot");
             slot.style.left = `${col * TILE_SIZE}px`;
             slot.style.top = `${row * TILE_SIZE}px`;
 
             let piece = null;
+            const guard = poses_now.find((g) => g.row === row && g.col === col);
+            if (guard) {
+                piece = spriteElement("guard");
+                if (guard.facing === "left") piece.classList.add("flipped");
+                const arrow = document.createElement("span");
+                arrow.classList.add("facing", guard.facing);
+                arrow.textContent = ARROWS[guard.facing];
+                slot.appendChild(arrow);
+            }
+
             if (row === game.row && col === game.col) {
-                piece = spriteElement("thief");
+                const caught = game.status === "caught";
+                piece = spriteElement(caught ? "thief_caught" : "thief");
+                if (caught) piece.classList.add("caught");
                 if (thief_faces_left) piece.classList.add("flipped");
             }
 

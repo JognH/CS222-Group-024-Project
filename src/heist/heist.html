@@ -19,7 +19,8 @@
         <h2 id="heist-title">Today's Heist</h2>
 
         <p>
-            Climb the ladder out to escape.
+            Climb the ladder out without being seen.
+            Guards move one step every time you do.
         </p>
 
         <p class="controls">
@@ -33,6 +34,13 @@
 
         <!-- board -->
         <div id="game-board"></div>
+
+        <!-- legend -->
+        <div class="legend">
+            <span><span class="swatch vision"></span> Seen now</span>
+            <span><span class="swatch vision-next"></span> Seen after your move</span>
+            <span>Knights are guards; arrows show where they look; dots = moving guard route</span>
+        </div>
 
         <!-- buttons -->
         <div class="game-controls">

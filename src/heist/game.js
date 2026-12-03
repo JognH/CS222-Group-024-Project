@@ -1,4 +1,6 @@
 // constants
+const VISION_RANGE = 3;
+
 const DIRECTIONS = {
     up: [-1, 0],
     down: [1, 0],
@@ -31,6 +33,59 @@ function findTile(map, tile) {
     return null;
 }
 
+function directionBetween(from_row, from_col, to_row, to_col) {
+    return Object.keys(DIRECTIONS).find((dir) => {
+        const [d_row, d_col] = DIRECTIONS[dir];
+        return from_row + d_row === to_row && from_col + d_col === to_col;
+    });
+}
+
+// guard logic
+function guardPose(guard, turn) {
+    const length = guard.route.length;
+    const [row, col] = guard.route[turn % length];
+    const [next_row, next_col] = guard.route[(turn + 1) % length];
+    return {
+        row,
+        col,
+        facing: directionBetween(row, col, next_row, next_col),
+    };
+}
+
+function startGuards(map) {
+    return map.guards.map(() => ({ clock: 0 }));
+}
+
+function guardPoses(map, guards) {
+    return guards.map((g, index) => guardPose(map.guards[index], g.clock));
+}
+
+function advanceGuards(guards) {
+    return guards.map((g) => ({ clock: g.clock + 1 }));
+}
+
+// vision
+function visionTiles(map, pose) {
+    const tiles = [[pose.row, pose.col]];
+    const [d_row, d_col] = DIRECTIONS[pose.facing];
+
+    for (let i = 1; i <= VISION_RANGE; i++) {
+        const row = pose.row + d_row * i;
+        const col = pose.col + d_col * i;
+        if (isWall(map, row, col)) break;
+        tiles.push([row, col]);
+    }
+    return tiles;
+}
+
+function isSeen(map, poses, row, col) {
+    return poses.some((pose) =>
+        visionTiles(map, pose).some(
+            ([r, c]) => r === row && c === col,
+        ),
+    );
+}
+
 // turns
 function startState(map) {
     const start = findTile(map, "S");
@@ -39,6 +94,7 @@ function startState(map) {
         col: start.col,
         turn: 0,
         status: "playing",
+        guards: startGuards(map),
     };
 }
 
@@ -53,20 +109,33 @@ function step(map, state, action) {
         path.push([r, c]);
     }
 
+    const guards = state.guards;
+
     const next = {
         row: state.row,
         col: state.col,
         turn: state.turn + 1,
         status: "playing",
+        guards: advanceGuards(guards),
     };
 
+    const poses_now = guardPoses(map, guards);
     for (const [r, c] of path.length > 0 ? path : [[state.row, state.col]]) {
         next.row = r;
         next.col = c;
+
+        if (isSeen(map, poses_now, r, c)) {
+            next.status = "caught";
+            return next;
+        }
         if (tileAt(map, r, c) === "E") {
             next.status = "escaped";
             return next;
         }
+    }
+
+    if (isSeen(map, guardPoses(map, next.guards), next.row, next.col)) {
+        next.status = "caught";
     }
     return next;
 }
@@ -74,10 +143,17 @@ function step(map, state, action) {
 // exports
 if (typeof module !== "undefined") {
     module.exports = {
+        VISION_RANGE,
         DIRECTIONS,
         tileAt,
         isWall,
         findTile,
+        guardPose,
+        startGuards,
+        guardPoses,
+        advanceGuards,
+        visionTiles,
+        isSeen,
         startState,
         step,
     };
