@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -20,17 +21,26 @@
             Guess the mystery country based on clues.
         </p>
 
-        <p id="hint"></p>
+        <p id="tries"></p>
 
-        <div id="map"></div>
+        <div id="hint-grid">
+            <div class="hint-box">LOCKED</div>
+            <div class="hint-box">LOCKED</div>
+            <div class="hint-box">LOCKED</div>
+            <div class="hint-box">LOCKED</div>
+            <div class="hint-box">LOCKED</div>
+            <div class="hint-box">LOCKED</div>
+        </div>
 
         <div class="game-controls">
             <input type="text" id="guess-input" placeholder="Enter the mystery country" autocomplete="off">
             <button id="guess-button">Guess</button>
+            <button id="skip-button">Skip (next hint)</button>
         </div>
 
         <p id="message"></p>
     </main>
+    <script src="countryData.js"></script>
     <script src="geography.js"></script>
 </body>
 
