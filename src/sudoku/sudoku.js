@@ -16,6 +16,7 @@ const clearButton = document.getElementById("clear-button");
 const message = document.getElementById("message");
 const attemptsDisplay = document.getElementById("attempts");
 const timerDisplay = document.getElementById("timer");
+const scoreDisplay = document.getElementById("score");
 
 function getDailySeed() {
     const chicagoDate = new Intl.DateTimeFormat("en-CA", {
@@ -220,6 +221,25 @@ function createPuzzle(solution) {
     return puzzle;
 }
 
+function calculateScore() {
+    const BASE_SCORE = 1000;
+    const FREE_MINUTES = 1;
+    const POINTS_PER_MINUTE = 20;
+    const POINTS_PER_EXTRA_ATTEMPT = 50;
+
+    const elapsedMinutes = Math.floor(elapsedSeconds / 60);
+    const penalizedMinutes = Math.max(0, elapsedMinutes - FREE_MINUTES);
+
+    const timePenalty = penalizedMinutes * POINTS_PER_MINUTE;
+    const attemptPenalty = Math.max(0, attempts - 1) * POINTS_PER_EXTRA_ATTEMPT;
+
+    return Math.max(0, BASE_SCORE - timePenalty - attemptPenalty);
+}
+
+function updateScoreDisplay() {
+    scoreDisplay.textContent = `Score: ${calculateScore()}`;
+}
+
 function startTimer() {
     clearInterval(timerInterval);
     elapsedSeconds = 0;
@@ -230,6 +250,7 @@ function startTimer() {
         const seconds = elapsedSeconds % 60;
         timerDisplay.textContent =
             `Time: ${minutes}:${seconds.toString().padStart(2, "0")}`;
+        updateScoreDisplay();
     }, 1000);
 }
 
@@ -267,6 +288,7 @@ function checkPuzzle() {
 
     attempts++;
     attemptsDisplay.textContent = `Attempts: ${attempts}`;
+    updateScoreDisplay();
 
     cells.forEach((cell) => {
         const row = Number(cell.dataset.row);
@@ -289,6 +311,9 @@ function checkPuzzle() {
         message.textContent = "Some answers are incorrect.";
     } else {
         clearInterval(timerInterval);
+
+        const score = calculateScore();
+
         const cells = document.querySelectorAll(".sudoku-cell");
 
         cells.forEach((cell) => {
@@ -297,8 +322,9 @@ function checkPuzzle() {
 
         checkButton.disabled = true;
         clearButton.disabled = true;
+
         message.textContent =
-            `Puzzle complete! ${timerDisplay.textContent}, Attempts: ${attempts}`;
+            `Puzzle complete! ${timerDisplay.textContent}, Attempts: ${attempts}, Score: ${score}`;
     }
 }
 
@@ -322,6 +348,7 @@ function loadDailyPuzzle() {
     checkButton.disabled = false;
     clearButton.disabled = false;
     startTimer();
+    updateScoreDisplay();
     console.log(
         "Clue count:",
         puzzle.flat().filter(value => value !== 0).length
