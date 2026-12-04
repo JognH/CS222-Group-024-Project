@@ -42,14 +42,26 @@ function directionBetween(from_row, from_col, to_row, to_col) {
 
 // guard logic
 function guardPose(guard, turn) {
-    const length = guard.route.length;
-    const [row, col] = guard.route[turn % length];
-    const [next_row, next_col] = guard.route[(turn + 1) % length];
-    return {
-        row,
-        col,
-        facing: directionBetween(row, col, next_row, next_col),
-    };
+    if (guard.type === "moving") {
+        const length = guard.route.length;
+        const [row, col] = guard.route[turn % length];
+        const [next_row, next_col] = guard.route[(turn + 1) % length];
+        return {
+            row,
+            col,
+            facing: directionBetween(row, col, next_row, next_col),
+        };
+    }
+
+    const tick = Math.floor(turn / guard.turn_every);
+    const count = guard.facings.length;
+    let index = tick % count;
+    if (guard.type === "camera" && count > 1) {
+        const sweep = 2 * count - 2;
+        index = tick % sweep;
+        if (index >= count) index = sweep - index;
+    }
+    return { row: guard.row, col: guard.col, facing: guard.facings[index] };
 }
 
 function startGuards(map) {

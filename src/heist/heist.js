@@ -62,6 +62,20 @@ const LEVEL = {
                 [4, 3],
             ],
         },
+        {
+            type: "stationary",
+            row: 4,
+            col: 7,
+            facings: ["up", "left", "down", "left"],
+            turn_every: 2,
+        },
+        {
+            type: "camera",
+            row: 7,
+            col: 1,
+            facings: ["right", "up"],
+            turn_every: 4,
+        },
     ],
 };
 
