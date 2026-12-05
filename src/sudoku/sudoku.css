@@ -30,6 +30,32 @@ main {
     height: 45px;
     border: 1px solid black;
     box-sizing: border-box;
+    text-align: center;
+    font-size: 20px;
+}
+
+.sudoku-cell:disabled {
+    background-color: #eeeeee;
+    color: black;
+    font-weight: bold;
+}
+
+.sudoku-cell.incorrect {
+    background-color: #ffcccc;
+}
+
+.game-controls {
+    margin-top: 20px;
+}
+
+.game-controls button {
+    margin: 5px;
+    padding: 10px 15px;
+}
+
+#message {
+    font-weight: bold;
+    margin-top: 15px;
 }
 
 .sudoku-cell:nth-child(3n) {

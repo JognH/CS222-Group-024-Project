@@ -1,0 +1,73 @@
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    text-align: center;
+}
+
+header {
+    background-color: #f2f2f2;
+    padding: 30px;
+}
+
+header a {
+    text-decoration: none;
+    color: black;
+}
+
+main {
+    padding: 40px;
+}
+
+#hint-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    width: 100%;
+    max-width: 900px;
+    margin: 30px auto;
+}
+
+.hint-box {
+    min-height: 140px;
+    padding: 15px;
+    box-sizing: border-box;
+    border: 2px solid #999;
+    border-radius: 10px;
+    background-color: #f2f2f2;
+    color: #888;
+    font-weight: bold;
+    font-size: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.hint-box.unlocked {
+    border-color: black;
+    background-color: white;
+    color: black;
+    font-weight: normal;
+}
+
+.game-controls {
+    margin-top: 20px;
+}
+
+.game-controls input {
+    padding: 10px 15px;
+    font-size: 16px;
+    width: 250px;
+}
+
+.game-controls button {
+    margin: 5px;
+    padding: 10px 15px;
+}
+
+#message {
+    font-weight: bold;
+    margin-top: 15px;
+}
