@@ -1,6 +1,7 @@
 // page elements
 const board_element = document.getElementById("game-board");
 const move_count_element = document.getElementById("move-count");
+const loot_count_element = document.getElementById("loot-count");
 const status_element = document.getElementById("status");
 const result_dialog = document.getElementById("result-dialog");
 const result_title_element = document.getElementById("result-title");
@@ -33,6 +34,11 @@ function spriteElement(name, scale = SPRITE_SCALE) {
     return element;
 }
 
+function lootSprite(loot) {
+    const name = `loot_${loot.value}`;
+    return name in SPRITES ? name : "loot_100";
+}
+
 // level
 const LEVEL = {
     grid: [
@@ -45,6 +51,11 @@ const LEVEL = {
         "#.#...#.#",
         "#...#..E#",
         "#########",
+    ],
+    loot: [
+        { row: 5, col: 1, value: 100, icon: "💰" },
+        { row: 2, col: 5, value: 200, icon: "💍" },
+        { row: 1, col: 7, value: 300, icon: "👑" },
     ],
     guards: [
         {
@@ -91,7 +102,7 @@ function showResult() {
     result_dialog.className = game.status;
     result_title_element.textContent = escaped ? "🎉 Escaped!" : "🚨 Caught!";
     status_element.textContent = escaped
-        ? `Escaped in ${game.turn} turns.`
+        ? `Escaped in ${game.turn} turns with ${lootCount(map, game.loot_mask)}/${map.loot.length} loot.`
         : `A guard spotted you on turn ${game.turn}.`;
 
     if (!result_dialog.open) result_dialog.showModal();
@@ -107,6 +118,7 @@ function restart() {
 // drawing
 function renderStatus() {
     move_count_element.textContent = `Turns: ${game.turn}`;
+    loot_count_element.textContent = `Loot: ${lootCount(map, game.loot_mask)}/${map.loot.length}`;
 }
 
 function drawBoard() {
@@ -161,6 +173,13 @@ function drawBoard() {
             slot.style.top = `${row * TILE_SIZE}px`;
 
             let piece = null;
+            map.loot.forEach((loot, index) => {
+                const collected = game.loot_mask & (1 << index);
+                if (loot.row === row && loot.col === col && !collected) {
+                    piece = spriteElement(lootSprite(loot));
+                }
+            });
+
             const guard = poses_now.find((g) => g.row === row && g.col === col);
             if (guard) {
                 piece = spriteElement("guard");

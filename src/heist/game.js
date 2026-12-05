@@ -33,6 +33,10 @@ function findTile(map, tile) {
     return null;
 }
 
+function lootCount(map, loot_mask) {
+    return map.loot.filter((_, index) => loot_mask & (1 << index)).length;
+}
+
 function directionBetween(from_row, from_col, to_row, to_col) {
     return Object.keys(DIRECTIONS).find((dir) => {
         const [d_row, d_col] = DIRECTIONS[dir];
@@ -104,6 +108,7 @@ function startState(map) {
     return {
         row: start.row,
         col: start.col,
+        loot_mask: 0,
         turn: 0,
         status: "playing",
         guards: startGuards(map),
@@ -126,6 +131,7 @@ function step(map, state, action) {
     const next = {
         row: state.row,
         col: state.col,
+        loot_mask: state.loot_mask,
         turn: state.turn + 1,
         status: "playing",
         guards: advanceGuards(guards),
@@ -135,6 +141,9 @@ function step(map, state, action) {
     for (const [r, c] of path.length > 0 ? path : [[state.row, state.col]]) {
         next.row = r;
         next.col = c;
+        map.loot.forEach((loot, index) => {
+            if (loot.row === r && loot.col === c) next.loot_mask |= 1 << index;
+        });
 
         if (isSeen(map, poses_now, r, c)) {
             next.status = "caught";
@@ -160,6 +169,7 @@ if (typeof module !== "undefined") {
         tileAt,
         isWall,
         findTile,
+        lootCount,
         guardPose,
         startGuards,
         guardPoses,
