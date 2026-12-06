@@ -2,6 +2,7 @@
 const board_element = document.getElementById("game-board");
 const move_count_element = document.getElementById("move-count");
 const loot_count_element = document.getElementById("loot-count");
+const par_element = document.getElementById("par");
 const status_element = document.getElementById("status");
 const result_dialog = document.getElementById("result-dialog");
 const result_title_element = document.getElementById("result-title");
@@ -92,6 +93,7 @@ const LEVEL = {
 
 // game state
 const map = LEVEL;
+const par = solvePar(map);
 
 let game;
 let thief_faces_left = false;
@@ -119,6 +121,7 @@ function restart() {
 function renderStatus() {
     move_count_element.textContent = `Turns: ${game.turn}`;
     loot_count_element.textContent = `Loot: ${lootCount(map, game.loot_mask)}/${map.loot.length}`;
+    par_element.textContent = `Par: ${par ?? "?"}`;
 }
 
 function drawBoard() {

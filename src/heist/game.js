@@ -8,6 +8,14 @@ const DIRECTIONS = {
     right: [0, 1],
 };
 
+const MOVE_ACTIONS = [
+    { type: "move", d_row: -1, d_col: 0 },
+    { type: "move", d_row: 1, d_col: 0 },
+    { type: "move", d_row: 0, d_col: -1 },
+    { type: "move", d_row: 0, d_col: 1 },
+    { type: "wait" },
+];
+
 // map logic
 function tileAt(map, row, col) {
     if (
@@ -31,6 +39,10 @@ function findTile(map, tile) {
         if (col !== -1) return { row, col };
     }
     return null;
+}
+
+function allLootMask(map) {
+    return (1 << map.loot.length) - 1;
 }
 
 function lootCount(map, loot_mask) {
@@ -66,6 +78,23 @@ function guardPose(guard, turn) {
         if (index >= count) index = sweep - index;
     }
     return { row: guard.row, col: guard.col, facing: guard.facings[index] };
+}
+
+function guardCycle(guard) {
+    if (guard.type === "moving") return guard.route.length;
+    if (guard.type === "camera" && guard.facings.length > 1) {
+        return guard.turn_every * (2 * guard.facings.length - 2);
+    }
+    return guard.turn_every * guard.facings.length;
+}
+
+function guardsCycle(map) {
+    const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+    const lcm = (a, b) => (a * b) / gcd(a, b);
+    return map.guards.reduce(
+        (cycle, guard) => lcm(cycle, guardCycle(guard)),
+        1,
+    );
 }
 
 function startGuards(map) {
@@ -161,16 +190,82 @@ function step(map, state, action) {
     return next;
 }
 
+// solver
+function solvePar(map) {
+    const cycle = guardsCycle(map);
+    const goal = allLootMask(map);
+    const rows = map.grid.length;
+    const cols = map.grid[0].length;
+
+    const seen = [];
+    for (let phase = 0; phase < cycle; phase++) {
+        const poses = map.guards.map((guard) => guardPose(guard, phase));
+        const grid = [];
+        for (let row = 0; row < rows; row++) {
+            grid.push([]);
+            for (let col = 0; col < cols; col++) {
+                grid[row].push(
+                    !isWall(map, row, col) && isSeen(map, poses, row, col),
+                );
+            }
+        }
+        seen.push(grid);
+    }
+
+    const loot_at = {};
+    map.loot.forEach((loot, index) => {
+        loot_at[`${loot.row},${loot.col}`] = 1 << index;
+    });
+
+    const start = startState(map);
+    const key = (row, col, mask, phase) =>
+        ((row * cols + col) * (goal + 1) + mask) * cycle + phase;
+    let frontier = [[start.row, start.col, 0]];
+    const visited = new Set([key(start.row, start.col, 0, 0)]);
+
+    for (let turn = 0; frontier.length > 0; turn++) {
+        const now = seen[turn % cycle];
+        const after = seen[(turn + 1) % cycle];
+        const next_frontier = [];
+
+        for (const [row, col, mask] of frontier) {
+            for (const action of MOVE_ACTIONS) {
+                const r = row + (action.d_row ?? 0);
+                const c = col + (action.d_col ?? 0);
+                if (isWall(map, r, c) || now[r][c]) continue;
+
+                const new_mask = mask | (loot_at[`${r},${c}`] ?? 0);
+                if (tileAt(map, r, c) === "E") {
+                    if (new_mask === goal) return turn + 1;
+                    continue;
+                }
+                if (after[r][c]) continue;
+
+                const k = key(r, c, new_mask, (turn + 1) % cycle);
+                if (visited.has(k)) continue;
+                visited.add(k);
+                next_frontier.push([r, c, new_mask]);
+            }
+        }
+        frontier = next_frontier;
+    }
+    return null;
+}
+
 // exports
 if (typeof module !== "undefined") {
     module.exports = {
         VISION_RANGE,
         DIRECTIONS,
+        MOVE_ACTIONS,
         tileAt,
         isWall,
         findTile,
+        allLootMask,
         lootCount,
         guardPose,
+        guardCycle,
+        guardsCycle,
         startGuards,
         guardPoses,
         advanceGuards,
@@ -178,5 +273,6 @@ if (typeof module !== "undefined") {
         isSeen,
         startState,
         step,
+        solvePar,
     };
 }
