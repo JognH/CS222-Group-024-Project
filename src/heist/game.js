@@ -1,5 +1,6 @@
 // constants
 const VISION_RANGE = 3;
+const PAR_BONUS = 200;
 
 const DIRECTIONS = {
     up: [-1, 0],
@@ -43,6 +44,14 @@ function findTile(map, tile) {
 
 function allLootMask(map) {
     return (1 << map.loot.length) - 1;
+}
+
+function lootValue(map, loot_mask) {
+    return map.loot.reduce(
+        (sum, loot, index) =>
+            loot_mask & (1 << index) ? sum + loot.value : sum,
+        0,
+    );
 }
 
 function lootCount(map, loot_mask) {
@@ -252,6 +261,21 @@ function solvePar(map) {
     return null;
 }
 
+// scorer
+function rating(map, state, par) {
+    if (state.status !== "escaped") return "Caught";
+    const all_loot = state.loot_mask === allLootMask(map);
+    if (all_loot && par !== null && state.turn <= par) return "Clean";
+    if (all_loot) return "Pro";
+    return "Escaped";
+}
+
+function score(map, state, par) {
+    if (state.status !== "escaped") return 0;
+    const bonus = par !== null && state.turn <= par ? PAR_BONUS : 0;
+    return lootValue(map, state.loot_mask) + bonus;
+}
+
 // exports
 if (typeof module !== "undefined") {
     module.exports = {
@@ -262,6 +286,7 @@ if (typeof module !== "undefined") {
         isWall,
         findTile,
         allLootMask,
+        lootValue,
         lootCount,
         guardPose,
         guardCycle,
@@ -274,5 +299,7 @@ if (typeof module !== "undefined") {
         startState,
         step,
         solvePar,
+        rating,
+        score,
     };
 }

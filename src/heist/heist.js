@@ -102,9 +102,12 @@ let thief_faces_left = false;
 function showResult() {
     const escaped = game.status === "escaped";
     result_dialog.className = game.status;
-    result_title_element.textContent = escaped ? "🎉 Escaped!" : "🚨 Caught!";
+    result_title_element.textContent = escaped
+        ? `🎉 ${rating(map, game, par)}!`
+        : "🚨 Caught!";
     status_element.textContent = escaped
-        ? `Escaped in ${game.turn} turns with ${lootCount(map, game.loot_mask)}/${map.loot.length} loot.`
+        ? `Escaped in ${game.turn} turns with $${lootValue(map, game.loot_mask)} of loot. ` +
+          `Score: ${score(map, game, par)}`
         : `A guard spotted you on turn ${game.turn}.`;
 
     if (!result_dialog.open) result_dialog.showModal();
