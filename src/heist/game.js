@@ -1,6 +1,8 @@
 // constants
 const VISION_RANGE = 3;
 const PAR_BONUS = 200;
+const SMOKE_TURNS = 2;
+const TOOL_TYPES = ["smoke"];
 
 const DIRECTIONS = {
     up: [-1, 0],
@@ -119,29 +121,39 @@ function advanceGuards(guards) {
 }
 
 // vision
-function visionTiles(map, pose) {
+function smokeCovers(smoke, turn, row, col) {
+    return (
+        smoke !== null &&
+        turn <= smoke.until_turn &&
+        Math.abs(row - smoke.row) <= 1 &&
+        Math.abs(col - smoke.col) <= 1
+    );
+}
+
+function visionTiles(map, pose, smoke = null, turn = 0) {
     const tiles = [[pose.row, pose.col]];
+    if (smokeCovers(smoke, turn, pose.row, pose.col)) return tiles;
     const [d_row, d_col] = DIRECTIONS[pose.facing];
 
     for (let i = 1; i <= VISION_RANGE; i++) {
         const row = pose.row + d_row * i;
         const col = pose.col + d_col * i;
-        if (isWall(map, row, col)) break;
+        if (isWall(map, row, col) || smokeCovers(smoke, turn, row, col)) break;
         tiles.push([row, col]);
     }
     return tiles;
 }
 
-function isSeen(map, poses, row, col) {
+function isSeen(map, poses, row, col, smoke = null, turn = 0) {
     return poses.some((pose) =>
-        visionTiles(map, pose).some(
+        visionTiles(map, pose, smoke, turn).some(
             ([r, c]) => r === row && c === col,
         ),
     );
 }
 
 // turns
-function startState(map) {
+function startState(map, tool = null) {
     const start = findTile(map, "S");
     return {
         row: start.row,
@@ -150,11 +162,18 @@ function startState(map) {
         turn: 0,
         status: "playing",
         guards: startGuards(map),
+        smoke: null,
+        tool,
+        tool_used: false,
     };
 }
 
 function step(map, state, action) {
     if (state.status !== "playing") return null;
+
+    const uses_tool = TOOL_TYPES.includes(action.type);
+    if (uses_tool && (state.tool_used || state.tool !== action.type))
+        return null;
 
     const path = [];
     if (action.type === "move") {
@@ -162,6 +181,15 @@ function step(map, state, action) {
         const c = state.col + action.d_col;
         if (isWall(map, r, c)) return null;
         path.push([r, c]);
+    }
+
+    let smoke = state.smoke;
+    if (action.type === "smoke") {
+        smoke = {
+            row: state.row,
+            col: state.col,
+            until_turn: state.turn + SMOKE_TURNS,
+        };
     }
 
     const guards = state.guards;
@@ -173,6 +201,9 @@ function step(map, state, action) {
         turn: state.turn + 1,
         status: "playing",
         guards: advanceGuards(guards),
+        smoke,
+        tool: state.tool,
+        tool_used: state.tool_used || uses_tool,
     };
 
     const poses_now = guardPoses(map, guards);
@@ -183,7 +214,7 @@ function step(map, state, action) {
             if (loot.row === r && loot.col === c) next.loot_mask |= 1 << index;
         });
 
-        if (isSeen(map, poses_now, r, c)) {
+        if (isSeen(map, poses_now, r, c, smoke, state.turn)) {
             next.status = "caught";
             return next;
         }
@@ -193,7 +224,16 @@ function step(map, state, action) {
         }
     }
 
-    if (isSeen(map, guardPoses(map, next.guards), next.row, next.col)) {
+    if (
+        isSeen(
+            map,
+            guardPoses(map, next.guards),
+            next.row,
+            next.col,
+            smoke,
+            next.turn,
+        )
+    ) {
         next.status = "caught";
     }
     return next;
@@ -282,6 +322,7 @@ if (typeof module !== "undefined") {
         VISION_RANGE,
         DIRECTIONS,
         MOVE_ACTIONS,
+        TOOL_TYPES,
         tileAt,
         isWall,
         findTile,
@@ -294,6 +335,7 @@ if (typeof module !== "undefined") {
         startGuards,
         guardPoses,
         advanceGuards,
+        smokeCovers,
         visionTiles,
         isSeen,
         startState,

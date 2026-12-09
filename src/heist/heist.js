@@ -6,6 +6,10 @@ const par_element = document.getElementById("par");
 const status_element = document.getElementById("status");
 const result_dialog = document.getElementById("result-dialog");
 const result_title_element = document.getElementById("result-title");
+const tool_choices_element = document.getElementById("tool-choices");
+const tool_heading_element = document.getElementById("tool-heading");
+const tool_text_element = document.getElementById("tool-text");
+const tool_button = document.getElementById("use-tool");
 
 // sprites
 const SPRITE_SCALE = 3;
@@ -39,6 +43,14 @@ function lootSprite(loot) {
     const name = `loot_${loot.value}`;
     return name in SPRITES ? name : "loot_100";
 }
+
+// tool info
+const TOOLS = {
+    smoke: {
+        name: "Smoke bomb",
+        text: "Blocks guard sight in a 3×3 area around you for 2 turns.",
+    },
+};
 
 // level
 const LEVEL = {
@@ -92,11 +104,17 @@ const LEVEL = {
 };
 
 // game state
+const params = new URLSearchParams(location.search);
 const map = LEVEL;
 const par = solvePar(map);
 
 let game;
+let chosen_tool = "smoke";
 let thief_faces_left = false;
+
+if (TOOL_TYPES.includes(params.get("tool"))) {
+    chosen_tool = params.get("tool");
+}
 
 // win lose
 function showResult() {
@@ -115,9 +133,61 @@ function showResult() {
 
 function restart() {
     if (result_dialog.open) result_dialog.close();
-    game = startState(map);
+    game = startState(map, chosen_tool);
     thief_faces_left = false;
     render();
+}
+
+// tools
+function chooseTool(tool) {
+    if (game.turn > 0 || game.status !== "playing" || tool === game.tool)
+        return;
+    chosen_tool = tool;
+    game = startState(map, tool);
+    render();
+}
+
+function useTool() {
+    if (game.status !== "playing" || game.tool_used) return;
+
+    act({ type: game.tool });
+}
+
+function renderTool() {
+    const locked = game.turn > 0 || game.status !== "playing";
+    tool_heading_element.textContent = locked
+        ? "Your tool for this attempt:"
+        : "Pick one tool for this attempt (you can switch until your first move):";
+
+    tool_choices_element.innerHTML = "";
+    TOOL_TYPES.forEach((type, index) => {
+        const button = document.createElement("button");
+        button.classList.add("tool-choice");
+        button.classList.toggle("selected", type === game.tool);
+        button.setAttribute("aria-pressed", String(type === game.tool));
+        button.disabled = locked && type !== game.tool;
+        button.title = `${TOOLS[type].text} (key ${index + 1})`;
+
+        const icon = document.createElement("span");
+        icon.classList.add("tool-icon");
+        icon.appendChild(spriteElement(`tool_${type}`, 2));
+        button.appendChild(icon);
+        button.appendChild(document.createTextNode(TOOLS[type].name));
+        button.addEventListener("click", (event) => {
+            event.currentTarget.blur();
+            chooseTool(type);
+        });
+        tool_choices_element.appendChild(button);
+    });
+
+    const tool = TOOLS[game.tool];
+    tool_button.disabled = game.tool_used || game.status !== "playing";
+
+    if (game.tool_used) {
+        tool_text_element.textContent = `${tool.name} used.`;
+    } else {
+        tool_text_element.textContent = tool.text;
+    }
 }
 
 // drawing
@@ -132,14 +202,14 @@ function drawBoard() {
 
     const poses_now = guardPoses(map, game.guards);
     const poses_next = guardPoses(map, advanceGuards(game.guards));
-    const toKeys = (poses) =>
+    const toKeys = (poses, turn) =>
         new Set(
             poses
-                .flatMap((pose) => visionTiles(map, pose))
+                .flatMap((pose) => visionTiles(map, pose, game.smoke, turn))
                 .map(([r, c]) => `${r},${c}`),
         );
-    const seen_now = toKeys(poses_now);
-    const seen_next = toKeys(poses_next);
+    const seen_now = toKeys(poses_now, game.turn);
+    const seen_next = toKeys(poses_next, game.turn + 1);
     const route_tiles = new Set(
         map.guards
             .filter((guard) => guard.type === "moving")
@@ -166,6 +236,9 @@ function drawBoard() {
             const pos = `${row},${col}`;
             if (route_tiles.has(pos)) {
                 cell.classList.add("route");
+            }
+            if (smokeCovers(game.smoke, game.turn, row, col)) {
+                cell.classList.add("smoke");
             }
             if (seen_now.has(pos)) {
                 cell.classList.add("vision");
@@ -214,6 +287,7 @@ function drawBoard() {
 
 function render() {
     renderStatus();
+    renderTool();
     drawBoard();
 }
 
@@ -251,11 +325,25 @@ document.addEventListener("keydown", (event) => {
         return;
     }
     if (result_dialog.open) return;
+    if (event.key === "q") {
+        useTool();
+        return;
+    }
+    const tool_index = ["1"].indexOf(event.key);
+    if (tool_index !== -1) {
+        chooseTool(TOOL_TYPES[tool_index]);
+        return;
+    }
 
     const action = KEY_ACTIONS[event.key];
     if (!action) return;
     event.preventDefault();
     act(action);
+});
+
+tool_button.addEventListener("click", (event) => {
+    event.currentTarget.blur();
+    useTool();
 });
 
 // buttons

@@ -104,6 +104,65 @@ header a.back-link:hover {
     background-color: rgba(255, 170, 40, 0.35);
 }
 
+.smoke .overlay,
+.swatch.smoke {
+    background-color: rgba(200, 200, 200, 0.7);
+}
+
+/* tool panel */
+#tool-panel {
+    max-width: 560px;
+    margin: 20px auto;
+    padding: 15px 20px;
+    background-color: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 12px;
+}
+
+#tool-heading {
+    margin: 0 0 10px;
+    font-weight: bold;
+}
+
+#tool-choices {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+#tool-panel .tool-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 4px 12px 4px 4px;
+}
+
+#tool-panel .tool-choice.selected {
+    color: var(--yellow);
+    border-color: var(--yellow);
+    box-shadow: 0 0 10px rgba(255, 217, 61, 0.3);
+}
+
+#tool-panel .tool-choice.selected:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+#tool-panel button {
+    margin-left: 8px;
+    padding: 6px 14px;
+    font-size: 14px;
+}
+
+#tool-text {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
 /* guard arrows */
 .facing {
     position: absolute;
@@ -130,6 +189,16 @@ header a.back-link:hover {
 .facing.right {
     right: 0;
     top: 16px;
+}
+
+/* tool icons */
+.tool-icon {
+    display: inline-block;
+    position: relative;
+    width: 32px;
+    height: 40px;
+    overflow: hidden;
+    vertical-align: middle;
 }
 
 /* stats and controls */
