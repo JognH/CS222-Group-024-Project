@@ -50,6 +50,10 @@ const TOOLS = {
         name: "Smoke bomb",
         text: "Blocks guard sight in a 3×3 area around you for 2 turns.",
     },
+    noise: {
+        name: "Rattling skull",
+        text: "Click a tile: the skull clatters there and the nearest guard walks over to check, then returns.",
+    },
 };
 
 // level
@@ -110,7 +114,9 @@ const par = solvePar(map);
 
 let game;
 let chosen_tool = "smoke";
+let aiming = false;
 let thief_faces_left = false;
+let hint = "";
 
 if (TOOL_TYPES.includes(params.get("tool"))) {
     chosen_tool = params.get("tool");
@@ -135,6 +141,8 @@ function restart() {
     if (result_dialog.open) result_dialog.close();
     game = startState(map, chosen_tool);
     thief_faces_left = false;
+    aiming = false;
+    hint = "";
     render();
 }
 
@@ -144,13 +152,21 @@ function chooseTool(tool) {
         return;
     chosen_tool = tool;
     game = startState(map, tool);
+    aiming = false;
+    hint = "";
     render();
 }
 
 function useTool() {
     if (game.status !== "playing" || game.tool_used) return;
 
-    act({ type: game.tool });
+    if (game.tool === "smoke") {
+        act({ type: "smoke" });
+        return;
+    }
+    aiming = !aiming;
+    hint = "";
+    render();
 }
 
 function renderTool() {
@@ -185,9 +201,13 @@ function renderTool() {
 
     if (game.tool_used) {
         tool_text_element.textContent = `${tool.name} used.`;
+    } else if (aiming && game.tool === "noise") {
+        tool_text_element.textContent =
+            "Click a tile to make a noise (Q to cancel).";
     } else {
         tool_text_element.textContent = tool.text;
     }
+    if (hint) tool_text_element.textContent += ` ${hint}`;
 }
 
 // drawing
@@ -199,6 +219,7 @@ function renderStatus() {
 
 function drawBoard() {
     board_element.innerHTML = "";
+    board_element.classList.toggle("aiming", aiming && game.tool === "noise");
 
     const poses_now = guardPoses(map, game.guards);
     const poses_next = guardPoses(map, advanceGuards(game.guards));
@@ -279,6 +300,7 @@ function drawBoard() {
             if (piece) slot.appendChild(piece);
             if (slot.hasChildNodes()) pieces_layer.appendChild(slot);
 
+            cell.addEventListener("click", () => clickCell(row, col));
             board_element.appendChild(cell);
         }
     }
@@ -300,9 +322,19 @@ function act(action) {
 
     if (action.d_col) thief_faces_left = action.d_col < 0;
     game = next;
+    aiming = false;
+    hint = "";
     render();
     if (game.status !== "playing") showResult();
     return true;
+}
+
+function clickCell(row, col) {
+    if (!aiming || game.tool !== "noise") return;
+    if (!act({ type: "noise", row, col })) {
+        hint = "No guard is close enough to hear that.";
+        render();
+    }
 }
 
 // input
@@ -329,9 +361,14 @@ document.addEventListener("keydown", (event) => {
         useTool();
         return;
     }
-    const tool_index = ["1"].indexOf(event.key);
+    const tool_index = ["1", "2"].indexOf(event.key);
     if (tool_index !== -1) {
         chooseTool(TOOL_TYPES[tool_index]);
+        return;
+    }
+    if (event.key === "Escape" && aiming) {
+        aiming = false;
+        render();
         return;
     }
 

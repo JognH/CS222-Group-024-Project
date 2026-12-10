@@ -2,7 +2,9 @@
 const VISION_RANGE = 3;
 const PAR_BONUS = 200;
 const SMOKE_TURNS = 2;
-const TOOL_TYPES = ["smoke"];
+const NOISE_RANGE = 6;
+const NOISE_LOOK_TURNS = 2;
+const TOOL_TYPES = ["smoke", "noise"];
 
 const DIRECTIONS = {
     up: [-1, 0],
@@ -109,15 +111,86 @@ function guardsCycle(map) {
 }
 
 function startGuards(map) {
-    return map.guards.map(() => ({ clock: 0 }));
+    return map.guards.map(() => ({ clock: 0, detour: [] }));
 }
 
 function guardPoses(map, guards) {
-    return guards.map((g, index) => guardPose(map.guards[index], g.clock));
+    return guards.map((g, index) =>
+        g.detour.length > 0
+            ? g.detour[0]
+            : guardPose(map.guards[index], g.clock),
+    );
 }
 
 function advanceGuards(guards) {
-    return guards.map((g) => ({ clock: g.clock + 1 }));
+    return guards.map((g) =>
+        g.detour.length > 0
+            ? { clock: g.clock, detour: g.detour.slice(1) }
+            : { clock: g.clock + 1, detour: g.detour },
+    );
+}
+
+// noise
+function findPath(map, from_row, from_col, to_row, to_col, max_steps) {
+    const key = (r, c) => `${r},${c}`;
+    const came_from = new Map([[key(from_row, from_col), null]]);
+    let frontier = [[from_row, from_col]];
+
+    for (let steps = 0; steps <= max_steps && frontier.length > 0; steps++) {
+        const next_frontier = [];
+        for (const [row, col] of frontier) {
+            if (row === to_row && col === to_col) {
+                const path = [];
+                for (let k = key(row, col); k !== null; k = came_from.get(k)) {
+                    path.unshift(k.split(",").map(Number));
+                }
+                return path;
+            }
+            for (const [d_row, d_col] of Object.values(DIRECTIONS)) {
+                const r = row + d_row;
+                const c = col + d_col;
+                if (isWall(map, r, c) || came_from.has(key(r, c))) continue;
+                came_from.set(key(r, c), key(row, col));
+                next_frontier.push([r, c]);
+            }
+        }
+        frontier = next_frontier;
+    }
+    return null;
+}
+
+function distractGuards(map, guards, row, col) {
+    if (isWall(map, row, col)) return null;
+    const poses = guardPoses(map, guards);
+
+    let best = null;
+    map.guards.forEach((guard, index) => {
+        if (guard.type === "camera" || guards[index].detour.length > 0) return;
+        const pose = poses[index];
+        const path = findPath(map, pose.row, pose.col, row, col, NOISE_RANGE);
+        if (path && (best === null || path.length < best.path.length)) {
+            best = { index, path };
+        }
+    });
+    if (best === null) return null;
+
+    const start = poses[best.index];
+    const forward = best.path;
+    const look = Array(NOISE_LOOK_TURNS).fill(forward[forward.length - 1]);
+    const back = forward.slice(1, -1).reverse();
+    const tiles = [...forward, ...look, ...back];
+
+    let facing = start.facing;
+    const detour = tiles.map(([r, c], i) => {
+        const [next_r, next_c] =
+            i + 1 < tiles.length ? tiles[i + 1] : [start.row, start.col];
+        facing = directionBetween(r, c, next_r, next_c) ?? facing;
+        return { row: r, col: c, facing };
+    });
+
+    return guards.map((g, index) =>
+        index === best.index ? { clock: g.clock, detour } : g,
+    );
 }
 
 // vision
@@ -192,7 +265,11 @@ function step(map, state, action) {
         };
     }
 
-    const guards = state.guards;
+    let guards = state.guards;
+    if (action.type === "noise") {
+        guards = distractGuards(map, guards, action.row, action.col);
+        if (guards === null) return null;
+    }
 
     const next = {
         row: state.row,
@@ -335,6 +412,8 @@ if (typeof module !== "undefined") {
         startGuards,
         guardPoses,
         advanceGuards,
+        findPath,
+        distractGuards,
         smokeCovers,
         visionTiles,
         isSeen,

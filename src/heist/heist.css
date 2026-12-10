@@ -109,6 +109,10 @@ header a.back-link:hover {
     background-color: rgba(200, 200, 200, 0.7);
 }
 
+#game-board.aiming .game-cell:not(.wall) {
+    cursor: crosshair;
+}
+
 /* tool panel */
 #tool-panel {
     max-width: 560px;
