@@ -4,7 +4,7 @@ const PAR_BONUS = 200;
 const SMOKE_TURNS = 2;
 const NOISE_RANGE = 6;
 const NOISE_LOOK_TURNS = 2;
-const TOOL_TYPES = ["smoke", "noise"];
+const TOOL_TYPES = ["smoke", "noise", "dash"];
 
 const DIRECTIONS = {
     up: [-1, 0],
@@ -249,11 +249,14 @@ function step(map, state, action) {
         return null;
 
     const path = [];
-    if (action.type === "move") {
-        const r = state.row + action.d_row;
-        const c = state.col + action.d_col;
-        if (isWall(map, r, c)) return null;
-        path.push([r, c]);
+    if (action.type === "move" || action.type === "dash") {
+        const distance = action.type === "dash" ? 2 : 1;
+        for (let i = 1; i <= distance; i++) {
+            const r = state.row + action.d_row * i;
+            const c = state.col + action.d_col * i;
+            if (isWall(map, r, c)) return null;
+            path.push([r, c]);
+        }
     }
 
     let smoke = state.smoke;

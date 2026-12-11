@@ -54,6 +54,10 @@ const TOOLS = {
         name: "Rattling skull",
         text: "Click a tile: the skull clatters there and the nearest guard walks over to check, then returns.",
     },
+    dash: {
+        name: "Swiftness potion",
+        text: "Your next move goes 2 tiles in one turn.",
+    },
 };
 
 // level
@@ -201,6 +205,9 @@ function renderTool() {
 
     if (game.tool_used) {
         tool_text_element.textContent = `${tool.name} used.`;
+    } else if (aiming && game.tool === "dash") {
+        tool_text_element.textContent =
+            "Pick a direction to dash (Q to cancel).";
     } else if (aiming && game.tool === "noise") {
         tool_text_element.textContent =
             "Click a tile to make a noise (Q to cancel).";
@@ -361,7 +368,7 @@ document.addEventListener("keydown", (event) => {
         useTool();
         return;
     }
-    const tool_index = ["1", "2"].indexOf(event.key);
+    const tool_index = ["1", "2", "3"].indexOf(event.key);
     if (tool_index !== -1) {
         chooseTool(TOOL_TYPES[tool_index]);
         return;
@@ -372,9 +379,18 @@ document.addEventListener("keydown", (event) => {
         return;
     }
 
-    const action = KEY_ACTIONS[event.key];
+    let action = KEY_ACTIONS[event.key];
     if (!action) return;
     event.preventDefault();
+
+    if (aiming && game.tool === "dash" && action.type === "move") {
+        action = { ...action, type: "dash" };
+        if (!act(action)) {
+            hint = "Can't dash that way.";
+            render();
+        }
+        return;
+    }
     act(action);
 });
 
