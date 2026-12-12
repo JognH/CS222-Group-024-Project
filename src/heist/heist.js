@@ -10,6 +10,7 @@ const tool_choices_element = document.getElementById("tool-choices");
 const tool_heading_element = document.getElementById("tool-heading");
 const tool_text_element = document.getElementById("tool-text");
 const tool_button = document.getElementById("use-tool");
+const title_element = document.getElementById("heist-title");
 
 // sprites
 const SPRITE_SCALE = 3;
@@ -60,61 +61,12 @@ const TOOLS = {
     },
 };
 
-// level
-const LEVEL = {
-    grid: [
-        "#########",
-        "#S..#...#",
-        "#.#.#.#.#",
-        "#.#...#.#",
-        "#...#...#",
-        "#.#.#.#.#",
-        "#.#...#.#",
-        "#...#..E#",
-        "#########",
-    ],
-    loot: [
-        { row: 5, col: 1, value: 100, icon: "💰" },
-        { row: 2, col: 5, value: 200, icon: "💍" },
-        { row: 1, col: 7, value: 300, icon: "👑" },
-    ],
-    guards: [
-        {
-            type: "moving",
-            route: [
-                [3, 3],
-                [3, 4],
-                [3, 5],
-                [4, 5],
-                [5, 5],
-                [6, 5],
-                [6, 4],
-                [6, 3],
-                [5, 3],
-                [4, 3],
-            ],
-        },
-        {
-            type: "stationary",
-            row: 4,
-            col: 7,
-            facings: ["up", "left", "down", "left"],
-            turn_every: 2,
-        },
-        {
-            type: "camera",
-            row: 7,
-            col: 1,
-            facings: ["right", "up"],
-            turn_every: 4,
-        },
-    ],
-};
-
 // game state
 const params = new URLSearchParams(location.search);
-const map = LEVEL;
-const par = solvePar(map);
+const daily = generateDailyMap(params.get("date") ?? dateKey(new Date()));
+const map = daily.map;
+const par = daily.par;
+title_element.textContent = `Heist #${daily.number}`;
 
 let game;
 let chosen_tool = "smoke";
