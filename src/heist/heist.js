@@ -11,6 +11,10 @@ const tool_heading_element = document.getElementById("tool-heading");
 const tool_text_element = document.getElementById("tool-text");
 const tool_button = document.getElementById("use-tool");
 const title_element = document.getElementById("heist-title");
+const share_element = document.getElementById("share");
+const share_text_element = document.getElementById("share-text");
+const copy_button = document.getElementById("copy-share");
+const best_element = document.getElementById("best");
 
 // sprites
 const SPRITE_SCALE = 3;
@@ -74,8 +78,51 @@ let aiming = false;
 let thief_faces_left = false;
 let hint = "";
 
+// saving progress
+const STORAGE_KEY = `heist-${daily.date_key}`;
+
+function loadRecord() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
+        return { best_turns: saved.best_turns ?? null, tool: saved.tool };
+    } catch {
+        return { best_turns: null };
+    }
+}
+
+function saveRecord() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+    } catch {}
+}
+
+const record = loadRecord();
+
 if (TOOL_TYPES.includes(params.get("tool"))) {
     chosen_tool = params.get("tool");
+} else if (TOOL_TYPES.includes(record.tool)) {
+    chosen_tool = record.tool;
+}
+
+function recordFinish() {
+    if (game.status !== "escaped") return;
+    if (record.best_turns === null || game.turn < record.best_turns) {
+        record.best_turns = game.turn;
+        saveRecord();
+    }
+}
+
+// share text
+function shareText() {
+    const gems = map.loot
+        .map((_, index) => (game.loot_mask & (1 << index) ? "💎" : "⬜"))
+        .join("");
+    return [
+        `Heist #${daily.number} 🗝️ ${rating(map, game, par)}`,
+        `${gems} ${lootCount(map, game.loot_mask)}/${map.loot.length} loot`,
+        `⏱️ ${game.turn} turns (par ${par})`,
+        `🧰 ${TOOLS[game.tool].name}${game.tool_used ? "" : " (unused)"}`,
+    ].join("\n");
 }
 
 // win lose
@@ -89,6 +136,14 @@ function showResult() {
         ? `Escaped in ${game.turn} turns with $${lootValue(map, game.loot_mask)} of loot. ` +
           `Score: ${score(map, game, par)}`
         : `A guard spotted you on turn ${game.turn}.`;
+
+    share_element.hidden = !escaped;
+    if (escaped) share_text_element.textContent = shareText();
+    copy_button.textContent = "Copy result";
+    best_element.textContent =
+        record.best_turns === null
+            ? ""
+            : `Best today: ${record.best_turns} turns`;
 
     if (!result_dialog.open) result_dialog.showModal();
 }
@@ -107,6 +162,8 @@ function chooseTool(tool) {
     if (game.turn > 0 || game.status !== "playing" || tool === game.tool)
         return;
     chosen_tool = tool;
+    record.tool = tool;
+    saveRecord();
     game = startState(map, tool);
     aiming = false;
     hint = "";
@@ -281,6 +338,7 @@ function act(action) {
 
     if (action.d_col) thief_faces_left = action.d_col < 0;
     game = next;
+    recordFinish();
     aiming = false;
     hint = "";
     render();
@@ -344,6 +402,16 @@ document.addEventListener("keydown", (event) => {
         return;
     }
     act(action);
+});
+
+copy_button.addEventListener("click", async (event) => {
+    event.currentTarget.blur();
+    try {
+        await navigator.clipboard.writeText(shareText());
+        copy_button.textContent = "Copied!";
+    } catch {
+        copy_button.textContent = "Select the text to copy";
+    }
 });
 
 tool_button.addEventListener("click", (event) => {

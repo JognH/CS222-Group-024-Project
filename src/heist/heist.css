@@ -167,6 +167,33 @@ header a.back-link:hover {
     font-size: 15px;
 }
 
+/* share text */
+#share pre {
+    display: inline-block;
+    text-align: left;
+    padding: 10px 16px;
+    color: var(--text);
+    background-color: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 12px;
+}
+
+#share pre {
+    margin: 0 0 10px;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+#share button {
+    display: block;
+    margin: 0 auto 10px;
+}
+
+#best {
+    color: var(--muted);
+    font-weight: bold;
+}
+
 /* guard arrows */
 .facing {
     position: absolute;
