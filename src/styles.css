@@ -64,3 +64,14 @@ button:disabled {
     border: 1px solid #999;
     border-radius: 4px;
 }
+
+#auth-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+#auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 280px;
+}
