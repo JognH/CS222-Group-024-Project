@@ -1,4 +1,6 @@
-const WORD_LIST_URL = "https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt";
+import { recordResult, todayUTC } from "../js/results.js";
+
+const WORD_LIST_URL ="https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt";
 
 const WORD_LENGTH = 5;
 const MAX_GUESSES = 6;
@@ -11,6 +13,14 @@ const DAY_STEP = 7919;
 const board = document.getElementById("wordle-board");
 const keyboard = document.getElementById("keyboard");
 const message = document.getElementById("message");
+const saveStatus = document.getElementById("save-status");
+
+const SAVE_MESSAGES = {
+    "saved": "Result saved to your stats.",
+    "not-logged-in": "Log in to save your result.",
+    "already-played": "You already played today. Only your first result counts.",
+    "error": "Could not save your result."
+};
 
 const keyboardRows = [
     ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
@@ -22,7 +32,9 @@ let answer = "";
 let validWords = new Set();
 let currentRow = 0;
 let currentGuess = "";
-let gameOver = true; 
+let gameOver = true; // stays true until the word list has loaded
+let puzzleDate = "";  // the UTC day this puzzle belongs to, e.g. "2026-12-13"
+let startTime = null; // set when the player types their first letter
 
 function getDayNumber() {
     const now = new Date();
@@ -136,9 +148,10 @@ function submitGuess() {
         updateKeyColor(currentGuess[col], result[col]);
     }
 
+    const guessesUsed = currentRow + 1;
+
     if (currentGuess === answer) {
-        message.textContent = "You got it! Great job!";
-        gameOver = true;
+        finishGame(true, guessesUsed);
         return;
     }
 
@@ -146,9 +159,31 @@ function submitGuess() {
     currentGuess = "";
 
     if (currentRow === MAX_GUESSES) {
-        message.textContent = `Out of guesses! The word was ${answer.toUpperCase()}.`;
-        gameOver = true;
+        finishGame(false, guessesUsed);
     }
+}
+
+function finishGame(won, guessesUsed) {
+    gameOver = true;
+    message.textContent = won
+        ? "You got it! Great job!"
+        : `Out of guesses! The word was ${answer.toUpperCase()}.`;
+    saveResult(won, guessesUsed);
+}
+
+async function saveResult(won, guessesUsed) {
+    saveStatus.textContent = "Saving result...";
+    const timeSeconds = Math.round((Date.now() - startTime) / 1000);
+
+    const status = await recordResult({
+        puzzleType: "wordle",
+        puzzleDate,
+        solved: won,
+        timeSeconds,
+        guesses: guessesUsed
+    });
+
+    saveStatus.textContent = SAVE_MESSAGES[status];
 }
 
 function handleKey(key) {
@@ -161,6 +196,9 @@ function handleKey(key) {
         currentGuess = currentGuess.slice(0, -1);
         updateRow();
     } else if (/^[a-z]$/.test(key) && currentGuess.length < WORD_LENGTH) {
+        if (startTime === null) {
+            startTime = Date.now();
+        }
         currentGuess += key;
         updateRow();
     }
@@ -188,6 +226,7 @@ async function startGame() {
         const words = await loadWords();
         validWords = new Set(words);
         answer = pickDailyWord(words);
+        puzzleDate = todayUTC();
         gameOver = false;
         message.textContent = "";
     } catch (error) {
