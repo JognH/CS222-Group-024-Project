@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { requireLogin } from "./auth.js";
+import { requireLogin, getCurrentUser } from "./auth.js";
 
 // Today's date in UTC as "YYYY-MM-DD", the same day the games use to pick their puzzle.
 export function todayUTC() {
@@ -8,7 +8,7 @@ export function todayUTC() {
 
 // Saves one finished puzzle for the logged-in player.
 // Returns "saved", "not-logged-in", "already-played", or "error".
-export async function recordResult({ puzzleType, puzzleDate, solved, timeSeconds = null, guesses = null, points = null }) {
+export async function recordResult({ puzzleType, puzzleDate, solved, timeSeconds = null, guesses = null, points = null, details = null }) {
     const user = await requireLogin();
     if (!user) {
         return "not-logged-in";
@@ -21,7 +21,8 @@ export async function recordResult({ puzzleType, puzzleDate, solved, timeSeconds
         solved,
         time_seconds: timeSeconds,
         guesses,
-        points
+        points,
+        details
     });
 
     if (!error) {
@@ -46,4 +47,24 @@ export async function getDailyStats(puzzleType, puzzleDate) {
         return null;
     }
     return data[0];
+}
+
+// The logged-in player's saved result for one puzzle on one day, or null.
+export async function getMyResult(puzzleType, puzzleDate) {
+    const user = await getCurrentUser();
+    if (!user) {
+        return null;
+    }
+    const { data, error } = await supabase
+        .from("puzzle_results")
+        .select("solved, time_seconds, guesses, points, details")
+        .eq("user_id", user.id)
+        .eq("puzzle_type", puzzleType)
+        .eq("puzzle_date", puzzleDate)
+        .maybeSingle(); // one row or null, not an array
+    if (error) {
+        console.error(error);
+        return null;
+    }
+    return data;
 }

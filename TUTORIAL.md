@@ -16,6 +16,7 @@ The Word Game already does all of this. If you get lost, feel free to look at my
 4. [Step 2: Import the function](#step-2-import-the-function)
 5. [Step 3: Remember the puzzle date](#step-3-remember-the-puzzle-date)
 6. [Step 4: Save the result when the game ends](#step-4-save-the-result-when-the-game-ends)
+7. [Step 5 (optional): Show today's game again](#step-5-optional-show-todays-game-again)
 
 ---
 
@@ -156,7 +157,8 @@ const status = await recordResult({
     solved: true,           // required: did they win?
     timeSeconds: 312,       // optional
     guesses: 4,             // optional
-    points: 850             // optional
+    points: 850,            // optional
+    details: { ... }        // optional: anything needed to redraw the game (Step 5)
 });
 ```
 
@@ -168,12 +170,14 @@ const status = await recordResult({
 | `timeSeconds` | optional | whole number ≥ 0 | How long the game took, in seconds |
 | `guesses` | optional | whole number ≥ 0 | How many guesses or tries they used |
 | `points` | optional | whole number ≥ 0 | Your game's score |
+| `details` | optional | object | Your game's own data, such as the words, moves or countries guessed It's only used to show the player their game again (Step 5). |
 
 **Rules:**
 
 - **Leave out what your game doesn't track.** Don't send `0` for "not tracked." A `0` is counted in averages; a missing value is skipped.
 - **Send whole numbers.** The database rejects decimals like `12.5`. Use `Math.round(...)`.
 - **Call it once when the game is over**, whether the player won or lost. Not after every guess.
+- **Keep `details` small.** Store just enough to rebuild the board (guesses, moves, a final grid), not your whole game state. It must be plain data: strings, numbers, `true`/`false`, arrays and objects.
 - **Use the exact `puzzleType` spelling above.** Any other value is rejected. A new game type needs an addition to the database, so let me know if you are changing it.
 
 ### Return values
@@ -221,3 +225,53 @@ saveResult({
 ```
 
 You don't need `await` in front of `saveResult(...)`. The game can finish updating the screen while the result saves in the background.
+
+---
+
+## Step 5 (optional): Show today's game again
+
+Without this step, a player who comes back after finishing today's puzzle gets a new game. They can play again, but only their first result counts. With this, they see the game they already played.
+
+**1. Save what you need in `details`.** Keep a list as the game goes and pass it to `saveResult`.
+
+**2. Check for a saved result when the puzzle loads.** Add `getMyResult` to your import:
+
+```js
+import { recordResult, getMyResult, todayUTC } from "../js/results.js";
+```
+
+`getMyResult(puzzleType, puzzleDate)` returns the logged-in player's saved result for that day, or `null` if they haven't played it yet or aren't logged in. This will not open the login popup!
+
+```js
+{ solved: true, time_seconds: 95, guesses: 3, points: null, details: { guesses: [...] } }
+```
+
+Call it right after your game picks today's puzzle, and stop before the game starts if a result comes back:
+
+```js
+async function startGame() {
+    // ...pick today's puzzle and set puzzleDate as before...
+
+    const previous = await getMyResult("geography", puzzleDate);
+    if (previous) {
+        showPreviousGame(previous);
+        return;                       // don't start a new game
+    }
+
+    // ...start the game normally...
+}
+
+function showPreviousGame(previous) {
+    const guesses = previous.details?.guesses || [];
+    guesses.forEach((country) => {
+        // redraw each guess using the same function your game already uses
+    });
+    // disable input here, the same way your game does when it ends
+    message.textContent = previous.solved ? "You already solved today's puzzle!" : "You already played today.";
+    saveStatus.textContent = "Come back tomorrow for a new puzzle!";
+}
+```
+
+- To test it, finish a game while logged in and refresh the page. To play again, delete your row in Supabase or ask me to.
+
+See `showPreviousGame` and `paintRow` in `src/wordle/wordle.js` for a working example.

@@ -1,4 +1,4 @@
-import { recordResult, todayUTC } from "../js/results.js";
+import { recordResult, getMyResult, todayUTC } from "../js/results.js";
 
 const WORD_LIST_URL ="https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt";
 
@@ -35,6 +35,7 @@ let currentGuess = "";
 let gameOver = true; // stays true until the word list has loaded
 let puzzleDate = "";  // the UTC day this puzzle belongs to, e.g. "2026-12-13"
 let startTime = null; // set when the player types their first letter
+let guessedWords = []; // every submitted guess, saved so the board can be shown again later
 
 function getDayNumber() {
     const now = new Date();
@@ -130,6 +131,17 @@ function updateKeyColor(letter, status) {
     }
 }
 
+// Writes a guess into a row and colors its cells and the matching keyboard keys.
+function paintRow(row, guess) {
+    const result = evaluateGuess(guess);
+    for (let col = 0; col < WORD_LENGTH; col++) {
+        const cell = document.getElementById(`cell-${row}-${col}`);
+        cell.textContent = guess[col];
+        cell.classList.add("filled", result[col]);
+        updateKeyColor(guess[col], result[col]);
+    }
+}
+
 function submitGuess() {
     if (currentGuess.length < WORD_LENGTH) {
         message.textContent = "Not enough letters.";
@@ -141,12 +153,8 @@ function submitGuess() {
         return;
     }
 
-    const result = evaluateGuess(currentGuess);
-    for (let col = 0; col < WORD_LENGTH; col++) {
-        const cell = document.getElementById(`cell-${currentRow}-${col}`);
-        cell.classList.add(result[col]);
-        updateKeyColor(currentGuess[col], result[col]);
-    }
+    paintRow(currentRow, currentGuess);
+    guessedWords.push(currentGuess);
 
     const guessesUsed = currentRow + 1;
 
@@ -180,7 +188,8 @@ async function saveResult(won, guessesUsed) {
         puzzleDate,
         solved: won,
         timeSeconds,
-        guesses: guessesUsed
+        guesses: guessesUsed,
+        details: { words: guessedWords }
     });
 
     saveStatus.textContent = SAVE_MESSAGES[status];
@@ -217,6 +226,18 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
+// Rebuilds the board from a saved result and keeps the game locked.
+function showPreviousGame(previous) {
+    const words = previous.details?.words || [];
+    words.forEach((word, row) => paintRow(row, word));
+
+    const outcome = previous.solved
+        ? `You solved it in ${previous.guesses} ${previous.guesses === 1 ? "guess" : "guesses"}.`
+        : `The word was ${answer.toUpperCase()}.`;
+    message.textContent = `You already played today. ${outcome}`;
+    saveStatus.textContent = "Come back tomorrow for a new word!";
+}
+
 async function startGame() {
     createBoard();
     createKeyboard();
@@ -227,6 +248,14 @@ async function startGame() {
         validWords = new Set(words);
         answer = pickDailyWord(words);
         puzzleDate = todayUTC();
+
+        // A logged-in player who already finished today sees their board instead of a new game.
+        const previous = await getMyResult("wordle", puzzleDate);
+        if (previous) {
+            showPreviousGame(previous);
+            return;
+        }
+
         gameOver = false;
         message.textContent = "";
     } catch (error) {
