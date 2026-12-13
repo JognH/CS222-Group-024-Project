@@ -62,3 +62,10 @@ create policy "Users can add their own results"
   on public.puzzle_results for insert
   to authenticated
   with check ((select auth.uid()) = user_id);
+
+  -- =========================================================
+-- 5. TABLE PERMISSIONS: logged-in users can access these tables
+--    (RLS above then limits them to their own rows)
+-- =========================================================
+grant select on public.profiles to authenticated;
+grant select, insert on public.puzzle_results to authenticated;
