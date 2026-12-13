@@ -1,0 +1,105 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    text-align: center;
+}
+
+header {
+    background-color: #f2f2f2;
+    padding: 30px;
+}
+
+header a {
+    text-decoration: none;
+    color: black;
+}
+
+main {
+    padding: 40px;
+}
+
+#wordle-board {
+    display: grid;
+    grid-template-columns: repeat(5, 55px);
+    gap: 5px;
+    justify-content: center;
+    margin: 30px auto;
+}
+
+.wordle-cell {
+    width: 55px;
+    height: 55px;
+    border: 2px solid #cccccc;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.wordle-cell.filled {
+    border-color: #888888;
+}
+
+.correct {
+    background-color: #6aaa64;
+    border-color: #6aaa64;
+    color: white;
+}
+
+.present {
+    background-color: #c9b458;
+    border-color: #c9b458;
+    color: white;
+}
+
+.absent {
+    background-color: #787c7e;
+    border-color: #787c7e;
+    color: white;
+}
+
+#keyboard {
+    margin: 20px auto;
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 5px;
+}
+
+.key {
+    min-width: 36px;
+    height: 50px;
+    padding: 0 8px;
+    border: none;
+    border-radius: 4px;
+    background-color: #d3d6da;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.key.wide {
+    min-width: 60px;
+}
+
+.game-controls {
+    margin-top: 20px;
+}
+
+.game-controls button {
+    margin: 5px;
+    padding: 10px 15px;
+}
+
+#message {
+    font-weight: bold;
+    margin-top: 15px;
+    min-height: 1.2em;
+}

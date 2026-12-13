@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Game - Daily Puzzle Hub</title>
+    <link rel="stylesheet" href="wordle.css">
+</head>
+
+<body>
+    <header>
+        <h1>Word Game</h1>
+        <a href="../index.html">Back to Home</a>
+    </header>
+    <main>
+        <h2>Today's Word</h2>
+
+        <p>
+            Guess the 5-letter word in 6 tries. Green means the letter is in the right spot,
+            yellow means it is in the word but in a different spot, and gray means it is not in the word.
+        </p>
+
+        <div id="wordle-board"></div>
+
+        <p id="message"></p>
+
+        <div id="keyboard"></div>
+    </main>
+    <script src="wordle.js"></script>
+</body>
+
+</html>
