@@ -31,6 +31,11 @@ let resolveDialog = null;  // finishes the promise from openAuthDialog()
 
 // ---------- Public functions (what other files use) ----------
 
+export async function isAdmin() {
+    const { data, error } = await supabase.rpc("is_admin");
+    return !error && data === true;
+}
+
 export async function getCurrentUser() {
     const { data: { user } } = await supabase.auth.getUser();
     return user;

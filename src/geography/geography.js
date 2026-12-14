@@ -1,3 +1,4 @@
+import { recordResult, todayUTC } from "../js/results.js";
 
 const countries = [
     "Montenegro", "Namibia", "Algeria", "Vietnam", "Palau",
@@ -57,6 +58,7 @@ const mysteryData = countryData[mysteryCountry];
 
 const MAX_TRIES = 6;
 const NUM_HINTS = 8;
+const SCORE_BY_TRY = [1000, 750, 500, 300, 200, 100];
 
 function formatLanguages(languages) {
     const names = [];
@@ -114,9 +116,20 @@ const messageElement = document.getElementById("message");
 const guessInput = document.getElementById("guess-input");
 const guessButton = document.getElementById("guess-button");
 const skipButton = document.getElementById("skip-button");
+const scoreElement = document.getElementById("score");
+const saveStatus = document.getElementById("save-status");
 
 let triesUsed = 0;
 let gameOver = false;
+
+const puzzleDate = todayUTC();
+
+const SAVE_MESSAGES = {
+    "saved": "Result saved to your stats.",
+    "not-logged-in": "Log in to save your result.",
+    "already-played": "You already played today. Only your first result counts.",
+    "error": "Could not save your result."
+};
 
 function showHint(turn) {
     const hintNumber = ((dayNumber + turn) % NUM_HINTS) + 1;
@@ -129,22 +142,55 @@ function updateTries() {
     triesElement.textContent = "Tries used: " + triesUsed + " of " + MAX_TRIES;
 }
 
+function calculateScore() {
+    return SCORE_BY_TRY[triesUsed] ?? 0;
+}
+
+function updateScore() {
+    scoreElement.textContent = "Score: " + calculateScore();
+}
+
+async function saveResult(won, score) {
+    saveStatus.textContent = "Saving result...";
+
+    const status = await recordResult({
+        puzzleType: "geography",
+        puzzleDate,
+        solved: won,
+        guesses: won ? triesUsed + 1 : triesUsed,
+        points: score
+    });
+
+    saveStatus.textContent = SAVE_MESSAGES[status];
+}
+
 function endGame(won) {
     gameOver = true;
     guessInput.disabled = true;
     guessButton.disabled = true;
     skipButton.disabled = true;
 
+    const score = won ? calculateScore() : 0;
+
     if (won) {
-        messageElement.textContent = "Correct! It is " + mysteryCountry + ". You got it in " + (triesUsed + 1) + " tries.";
+        messageElement.textContent =
+            "Correct! It is " + mysteryCountry +
+            ". You got it in " + (triesUsed + 1) +
+            " tries. Score: " + score;
     } else {
-        messageElement.textContent = "No more tries! The answer is " + mysteryCountry + ".";
+        scoreElement.textContent = "Score: 0";
+        messageElement.textContent =
+            "No more tries! The answer is " + mysteryCountry +
+            ". Score: 0";
     }
+
+    saveResult(won, score);
 }
 
 function nextAttempt() {
     triesUsed = triesUsed + 1;
     updateTries();
+    updateScore();
 
     if (triesUsed >= MAX_TRIES) {
         endGame(false);
@@ -190,3 +236,4 @@ guessInput.addEventListener("keydown", function (event) {
 
 showHint(0);
 updateTries();
+updateScore();

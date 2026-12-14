@@ -6,13 +6,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Geography - Daily Puzzle Hub</title>
+    <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="geography.css">
+    <link rel="stylesheet" href="../auth.css">
 </head>
 
 <body>
     <header>
-        <h1>Daily Puzzle Hub</h1>
-        <a href="../index.html">Back to Home</a>
+        <h1 class="block-title" aria-label="Geography">
+            <span class="block b1">G</span><span class="block b2">E</span><span class="block b3">O</span><span class="block b4">G</span><span class="block b5">R</span><span class="block b1">A</span><span class="block b2">P</span><span class="block b3">H</span><span class="block b4">Y</span>
+        </h1>
+        <a class="back-link" href="../index.html">Back to Home</a>
     </header>
     <main>
         <h2>Geography Puzzle</h2>
@@ -22,6 +26,8 @@
         </p>
 
         <p id="tries"></p>
+
+        <p id="score">Score: 1000</p>
 
         <div id="hint-grid">
             <div class="hint-box">LOCKED</div>
@@ -39,9 +45,11 @@
         </div>
 
         <p id="message"></p>
+
+        <p id="save-status"></p>
     </main>
     <script src="countryData.js"></script>
-    <script src="geography.js"></script>
+    <script type="module" src="geography.js"></script>
 </body>
 
 </html>
