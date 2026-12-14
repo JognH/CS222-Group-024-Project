@@ -1,3 +1,5 @@
+import { saveEscape, todayUTC } from "./backend.js";
+
 // page elements
 const board_element = document.getElementById("game-board");
 const move_count_element = document.getElementById("move-count");
@@ -15,6 +17,7 @@ const share_element = document.getElementById("share");
 const share_text_element = document.getElementById("share-text");
 const copy_button = document.getElementById("copy-share");
 const best_element = document.getElementById("best");
+const save_element = document.getElementById("save-status");
 
 // sprites
 const SPRITE_SCALE = 3;
@@ -67,7 +70,8 @@ const TOOLS = {
 
 // game state
 const params = new URLSearchParams(location.search);
-const daily = generateDailyMap(params.get("date") ?? dateKey(new Date()));
+const today = todayUTC();
+const daily = generateDailyMap(params.get("date") ?? today);
 const map = daily.map;
 const par = daily.par;
 title_element.textContent = `Heist #${daily.number}`;
@@ -112,6 +116,26 @@ function recordFinish() {
     }
 }
 
+// saving
+let attempts = 0;
+let save_message = "";
+
+async function saveResult() {
+    save_message = "Saving result...";
+    save_message = await saveEscape({
+        date: daily.date_key,
+        turns: game.turn,
+        points: score(map, game, par),
+        details: {
+            tool: game.tool,
+            tool_used: game.tool_used,
+            loot: lootCount(map, game.loot_mask),
+            attempts,
+        },
+    });
+    save_element.textContent = save_message;
+}
+
 // share text
 function shareText() {
     const gems = map.loot
@@ -144,6 +168,7 @@ function showResult() {
         record.best_turns === null
             ? ""
             : `Best today: ${record.best_turns} turns`;
+    save_element.textContent = escaped ? save_message : "";
 
     if (!result_dialog.open) result_dialog.showModal();
 }
@@ -151,6 +176,7 @@ function showResult() {
 function restart() {
     if (result_dialog.open) result_dialog.close();
     game = startState(map, chosen_tool);
+    attempts++;
     thief_faces_left = false;
     aiming = false;
     hint = "";
@@ -342,6 +368,7 @@ function act(action) {
     aiming = false;
     hint = "";
     render();
+    if (game.status === "escaped") saveResult();
     if (game.status !== "playing") showResult();
     return true;
 }
@@ -369,6 +396,8 @@ const KEY_ACTIONS = {
 };
 
 document.addEventListener("keydown", (event) => {
+    if (event.target.closest("input, textarea, select, [contenteditable]"))
+        return;
     if (event.key === "r") {
         restart();
         return;
