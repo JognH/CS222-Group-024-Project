@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Confirmed - Daily Puzzle Hub</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main>
+        <h2 id="status">Your email is confirmed!</h2>
+        <p><a class="play-button" href="index.html">Go play</a></p>
+    </main>
+    <script type="module">
+        // Read any error before Supabase processes the address
+        const params = new URLSearchParams(location.hash.slice(1));
+        if (params.has("error")) {
+            document.getElementById("status").textContent =
+                params.get("error_description") || "That link didn't work.";
+        }
+        await import("./js/supabase.js"); // signs the user in from the link
+    </script>
+</body>
+</html>
