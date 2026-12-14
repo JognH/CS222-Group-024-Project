@@ -170,7 +170,12 @@ function sendAuthRequest(username, email, password) {
         return supabase.auth.signUp({
             email,
             password,
-            options: { data: { username }, captchaToken }
+            options: {
+                data: { username },
+                captchaToken,
+                // Where the confirmation email link sends people
+                emailRedirectTo: new URL("../confirmed.html", import.meta.url).href
+            }
         });
     }
     return supabase.auth.signInWithPassword({
