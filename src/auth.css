@@ -1,0 +1,176 @@
+
+/* Login dialog + stats page. Shared theme variables come from styles.css */
+
+/* ---------- Nav: always show the Stats link next to Login ---------- */
+
+#stats-link[hidden] {
+    display: inline;
+}
+
+/* ---------- Login dialog ---------- */
+
+#auth-dialog {
+    max-width: 360px;
+    width: calc(100% - 40px);
+    padding: 28px 30px;
+    color: var(--text);
+    text-align: center;
+    background: linear-gradient(145deg, #26225a, #1a1738);
+    border: 2px solid var(--yellow);
+    border-radius: 14px;
+    box-shadow: 0 0 30px rgba(255, 217, 61, 0.25);
+    font-family: inherit;
+}
+
+#auth-dialog::backdrop {
+    background: rgba(13, 11, 30, 0.8);
+    backdrop-filter: blur(4px);
+}
+
+#auth-dialog h1,
+#auth-dialog h2,
+#auth-dialog h3 {
+    margin: 0 0 12px;
+    font-family: 'Lilita One', Arial, sans-serif;
+    font-weight: normal;
+    color: var(--text);
+}
+
+#auth-dialog p {
+    color: var(--muted);
+    margin: 8px 0;
+}
+
+#auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 280px;
+}
+
+#auth-dialog menu,
+#auth-dialog .auth-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 10px 0 0;
+    padding: 0;
+}
+
+#auth-dialog label {
+    text-align: left;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+#auth-dialog input {
+    padding: 10px 14px;
+    font-size: 16px;
+    color: var(--text);
+    background-color: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 6px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+#auth-dialog input::placeholder {
+    color: var(--muted);
+}
+
+#auth-dialog input:focus {
+    outline: none;
+    border-color: var(--yellow);
+}
+
+#auth-dialog button {
+    padding: 10px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    background-color: #2a2660;
+    border: 2px solid var(--card-border);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Main action (submit) matches the yellow play buttons */
+#auth-dialog button[type="submit"],
+#auth-dialog button.primary {
+    color: #1a1738;
+    font-weight: 800;
+    background-color: var(--yellow);
+    border-color: var(--yellow);
+    box-shadow: 0 4px 0 #b89b1e;
+}
+
+#auth-dialog button[type="submit"]:active,
+#auth-dialog button.primary:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #b89b1e;
+}
+
+/* Text-style buttons/links like "Create an account" or "Cancel" */
+#auth-dialog a,
+#auth-dialog button.link {
+    color: var(--blue);
+    background: none;
+    border: none;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Error / status text inside the dialog */
+#auth-dialog .error,
+#auth-dialog [role="alert"],
+#auth-dialog #auth-message {
+    color: #ff8fa3;
+    font-weight: 700;
+}
+
+/* ---------- Stats page ---------- */
+
+.today-box {
+    max-width: 560px;
+    margin: 20px auto 40px;
+    padding: 25px 30px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #26225a, #1a1738);
+    border: 2px solid var(--blue);
+    box-shadow: 0 0 25px rgba(77, 159, 255, 0.25);
+}
+
+.today-box h2 {
+    margin-top: 0;
+    font-family: 'Lilita One', Arial, sans-serif;
+    font-weight: normal;
+}
+
+.today-box p,
+#stats-message {
+    color: var(--muted);
+}
+
+#stats-list .puzzle-card h3,
+#today-list h3 {
+    font-family: 'Lilita One', Arial, sans-serif;
+    font-weight: normal;
+}
+
+main table {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    border-collapse: collapse;
+}
+
+main th,
+main td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--card-border);
+}
+
+main th {
+    color: var(--muted);
+}

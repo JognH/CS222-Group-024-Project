@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,47 +9,103 @@
     <title>Daily Puzzle Hub</title>
 
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="auth.css">
 </head>
 
 <body>
     <header>
-    <h1>Daily Puzzle Hub</h1>
+        <h1 class="block-title" aria-label="Daily Puzzle">
+            <span class="block b1">D</span><span class="block b2">A</span><span class="block b3">I</span><span class="block b4">L</span><span class="block b5">Y</span>
+            <span class="block-gap"></span>
+            <span class="block b3">P</span><span class="block b1">U</span><span class="block b5">Z</span><span class="block b2">Z</span><span class="block b4">L</span><span class="block b3">E</span>
+        </h1>
         <nav>
             <a href="index.html">Home</a>
-            <a href="#">Stats</a>
-            <a href="#">Login</a>
+            <a id="stats-link" href="stats.html">My Stats</a>
+            <a id="auth-link" href="#">Login</a>
         </nav>
     </header>
     <main>
-        <h2>Choose a Puzzle</h2>
-        <div class="game-list">
-            <div class="puzzle-card">
-                <h3>Sudoku</h3>
-                <p>Complete a 9×9 Sudoku puzzle.</p>
-                <a class="play-button" href="sudoku/sudoku.html">Play Sudoku</a>
-            </div>
-            <div class="puzzle-card">
-                <h3>Word Game</h3>
-                <p>Guess the daily word.</p>
-                <button disabled>Coming Soon</button>
-            </div>
-            <div class="puzzle-card">
-                <h3>Maze</h3>
-                <p>Find your way through the maze.</p>
-                <button disabled>Coming Soon</button>
-            </div>
-            <div class="puzzle-card">
-                <h3>Geography</h3>
-                <p>Test your geography knowledge.</p>
-                <a class="play-button" href="geography/geography.html">Play Geography</a>
-            </div>
-            <div class="puzzle-card">
-                <h3>Heist</h3>
-                <p>Sneak past the guards, grab the loot, and escape.</p>
-                <a class="play-button" href="heist/heist.html">Play Heist</a>
-            </div>
-        </div>
+        <section id="daily-pick" class="daily-pick">
+            <p class="daily-label">TODAY'S PUZZLE</p>
+            <h3 id="daily-name"></h3>
+            <p id="daily-desc"></p>
+            <a id="daily-link" class="play-button" href="#"></a>
+        </section>
     </main>
-</body>
 
+    <button id="admin-open" class="admin-open" type="button" hidden>For Admins</button>
+
+    <dialog id="admin-dialog">
+        <h2>Admin view</h2>
+        <p id="admin-message"></p>
+        <div id="admin-games" class="admin-games"></div>
+        <button id="admin-close" type="button">Close</button>
+    </dialog>
+
+    <script>
+        // Picks today's featured puzzle and fills in the "Today's Puzzle" card.
+        (function () {
+            const START_DATE = Date.UTC(2026, 0, 1);
+            const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+            function getDayNumber() {
+                const now = new Date();
+                const todayUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+                return Math.floor((todayUTC - START_DATE) / MS_PER_DAY);
+            }
+
+            // Counts the 1s in the binary form of n (5 -> "101" -> 2)
+            function countBinaryOnes(n) {
+                let count = 0;
+                while (n > 0) {
+                    count += n & 1;
+                    n = n >> 1;
+                }
+                return count;
+            }
+
+            // href is null for puzzles that aren't built yet (shows "Coming Soon")
+            const puzzles = {
+                sudoku:    { name: "Sudoku",    desc: "Complete a 9×9 Sudoku puzzle.",   href: "sudoku/sudoku.html" },
+                word:      { name: "Word Game", desc: "Guess the daily word.",           href: "wordle/wordle.html" },
+                heist:     { name: "Heist",     desc: "Sneak past the guards, grab the loot, and escape.", href: "heist/heist.html" },
+                geography: { name: "Geography", desc: "Test your geography knowledge.",  href: "geography/geography.html" }
+            };
+
+            // Day even/odd x binary-1s even/odd = 4 combinations, one per puzzle
+            function pickDailyPuzzle(day) {
+                const dayIsEven = day % 2 === 0;
+                const onesAreEven = countBinaryOnes(day) % 2 === 0;
+
+                if (dayIsEven && onesAreEven) {
+                    return puzzles.sudoku;
+                } else if (dayIsEven && !onesAreEven) {
+                    return puzzles.word;
+                } else if (!dayIsEven && onesAreEven) {
+                    return puzzles.geography;
+                } else {
+                    return puzzles.heist;
+                }
+            }
+
+            const todaysPuzzle = pickDailyPuzzle(getDayNumber());
+
+            document.getElementById("daily-name").textContent = todaysPuzzle.name;
+            document.getElementById("daily-desc").textContent = todaysPuzzle.desc;
+
+            const dailyLink = document.getElementById("daily-link");
+            if (todaysPuzzle.href) {
+                dailyLink.href = todaysPuzzle.href;
+                dailyLink.textContent = "Play " + todaysPuzzle.name;
+            } else {
+                dailyLink.textContent = "Coming Soon";
+                dailyLink.classList.add("disabled");
+                dailyLink.removeAttribute("href");
+            }
+        })();
+    </script>
+    <script type="module" src="js/home.js"></script>
+    <script type="module" src="js/admin.js"></script>
+</body>
 </html>
