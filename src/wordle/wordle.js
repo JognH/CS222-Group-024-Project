@@ -53,10 +53,7 @@ function getChicagoDate() {
 }
 
 function getDayNumber() {
-function getDayNumber() {
     const [year, month, day] = getChicagoDate().split("-").map(Number);
-    return Math.floor((Date.UTC(year, month - 1, day) - START_DATE) / MS_PER_DAY);
-}
     return Math.floor((Date.UTC(year, month - 1, day) - START_DATE) / MS_PER_DAY);
 }
 
