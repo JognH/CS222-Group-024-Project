@@ -13,18 +13,9 @@ Daily Puzzle Hub is a collection of daily puzzle games developed for CS 222. The
 
 ## Running the Project
 
-From the repository root:
+The Daily Puzzle Hub is deployed through GitHub Pages and can be accessed here:
 
-```bash
-cd src
-python3 -m http.server 8000
-```
-
-Then open:
-
-```text
-http://localhost:8000
-```
+https://jognh.github.io/CS222-Group-024-Project/
 
 ## Current State
 
