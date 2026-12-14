@@ -38,9 +38,8 @@ let startTime = null; // set when the player types their first letter
 let guessedWords = []; // every submitted guess, saved so the board can be shown again later
 
 function getDayNumber() {
-    const now = new Date();
-    const todayUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-    return Math.floor((todayUTC - START_DATE) / MS_PER_DAY);
+    const [year, month, day] = todayUTC().split("-").map(Number);
+    return Math.floor((Date.UTC(year, month - 1, day) - START_DATE) / MS_PER_DAY);
 }
 
 async function loadWords() {
