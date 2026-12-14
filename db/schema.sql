@@ -63,9 +63,37 @@ create policy "Users can add their own results"
   to authenticated
   with check ((select auth.uid()) = user_id);
 
-  -- =========================================================
+-- ==================================================================
 -- 5. TABLE PERMISSIONS: logged-in users can access these tables
 --    (RLS above then limits them to their own rows)
--- =========================================================
+-- ==================================================================
 grant select on public.profiles to authenticated;
 grant select, insert on public.puzzle_results to authenticated;
+
+-- =================================================================
+-- 6. GLOBAL STATS: daily statistics for each puzzle type and date
+-- =================================================================  
+
+create function public.daily_puzzle_stats(p_puzzle_type text, p_puzzle_date date)
+returns table (
+  players bigint,
+  solved bigint,
+  average_time numeric,
+  average_guesses numeric
+)
+language sql
+stable
+security definer set search_path = ''
+as $$
+  select
+    count(*),
+    count(*) filter (where solved),
+    round(avg(time_seconds) filter (where solved), 1),
+    round(avg(guesses) filter (where solved), 1)
+  from public.puzzle_results
+  where puzzle_type = p_puzzle_type
+    and puzzle_date = p_puzzle_date;
+$$;
+
+revoke execute on function public.daily_puzzle_stats(text, date) from public, anon;
+grant execute on function public.daily_puzzle_stats(text, date) to authenticated;

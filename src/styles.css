@@ -64,3 +64,24 @@ button:disabled {
     border: 1px solid #999;
     border-radius: 4px;
 }
+
+.today-box {
+    max-width: 640px;
+    margin: 0 auto 40px;
+    padding: 20px 30px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+}
+
+.today-game {
+    padding: 10px 0;
+    border-top: 1px solid #eee;
+}
+
+.today-game h3 {
+    margin: 0 0 6px;
+}
+
+.today-game p {
+    margin: 4px 0;
+}
