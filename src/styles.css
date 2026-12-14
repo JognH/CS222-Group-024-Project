@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap');
 
 :root {
@@ -234,4 +233,71 @@ button:disabled {
     * {
         transition: none !important;
     }
+}
+
+/* ---------- Admin button + popup ---------- */
+
+.admin-open {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 5;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background-color: rgba(13, 11, 30, 0.7);
+    border: 1px solid var(--card-border);
+    border-radius: 5px;
+    opacity: 0.7;
+}
+
+.admin-open:hover {
+    opacity: 1;
+    color: var(--yellow);
+}
+
+#admin-dialog {
+    max-width: 380px;
+    width: calc(100% - 40px);
+    padding: 28px 30px;
+    color: var(--text);
+    text-align: center;
+    background: linear-gradient(145deg, #26225a, #1a1738);
+    border: 2px solid var(--blue);
+    border-radius: 14px;
+    box-shadow: 0 0 30px rgba(77, 159, 255, 0.25);
+    font-family: inherit;
+}
+
+#admin-dialog::backdrop {
+    background: rgba(13, 11, 30, 0.8);
+    backdrop-filter: blur(4px);
+}
+
+#admin-dialog h2 {
+    margin: 0 0 8px;
+    font-family: 'Lilita One', Arial, sans-serif;
+    font-weight: normal;
+}
+
+#admin-message {
+    min-height: 1.5em;
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.admin-games {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.admin-games .play-button,
+.admin-games button {
+    box-sizing: border-box;
+    width: 100%;
+    text-align: center;
 }
