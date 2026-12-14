@@ -8,6 +8,7 @@
     <title>Geography - Daily Puzzle Hub</title>
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="geography.css">
+    <link rel="stylesheet" href="../auth.css">
 </head>
 
 <body>
@@ -26,6 +27,8 @@
 
         <p id="tries"></p>
 
+        <p id="score">Score: 1000</p>
+
         <div id="hint-grid">
             <div class="hint-box">LOCKED</div>
             <div class="hint-box">LOCKED</div>
@@ -42,9 +45,11 @@
         </div>
 
         <p id="message"></p>
+
+        <p id="save-status"></p>
     </main>
     <script src="countryData.js"></script>
-    <script src="geography.js"></script>
+    <script type="module" src="geography.js"></script>
 </body>
 
 </html>
