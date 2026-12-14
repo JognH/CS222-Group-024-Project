@@ -36,15 +36,17 @@ export async function recordResult({ puzzleType, puzzleDate, solved, timeSeconds
 }
 
 // Totals for one puzzle on one day, across all players.
-// Returns { players, solved, average_time, average_guesses } or null on error.
+// Returns { players, solved, average_time, average_guesses } or throws on error.
 export async function getDailyStats(puzzleType, puzzleDate) {
     const { data, error } = await supabase.rpc("daily_puzzle_stats", {
         p_puzzle_type: puzzleType,
         p_puzzle_date: puzzleDate
     });
     if (error) {
-        console.error(error);
-        return null;
+        throw error;
+    }
+    if (!data || data.length === 0) {
+        throw new Error("Daily puzzle stats returned no data.");
     }
     return data[0];
 }

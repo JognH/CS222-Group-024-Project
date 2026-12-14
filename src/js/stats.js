@@ -70,19 +70,25 @@ async function loadTodayStats() {
     const date = todayUTC();
     const types = Object.keys(GAME_NAMES);
 
-    // Ask for every game at the same time, then wait for all the answers.
-    const allStats = await Promise.all(types.map((type) => getDailyStats(type, date)));
+    try {
+        const allStats = await Promise.all(
+            types.map((type) => getDailyStats(type, date))
+        );
 
-    let anyPlayed = false;
-    types.forEach((type, i) => {
-        const today = allStats[i];
-        if (today && today.players > 0) {
-            showTodayGame(type, today);
-            anyPlayed = true;
-        }
-    });
+        let anyPlayed = false;
+        types.forEach((type, i) => {
+            const today = allStats[i];
+            if (today && today.players > 0) {
+                showTodayGame(type, today);
+                anyPlayed = true;
+            }
+        });
 
-    todayMessage.textContent = anyPlayed ? "" : "Nobody has played today's puzzles yet.";
+        todayMessage.textContent = anyPlayed ? "" : "Nobody has played today's puzzles yet.";
+    } catch (error) {
+        console.error("Could not load today's statistics.", error);
+        todayMessage.textContent = "Could not load today's statistics.";
+    }
 }
 
 // ---------- Your Statistics (personal) ----------
