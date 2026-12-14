@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 
-const SITE_KEY = "1x00000000000000000000AA";
+const SITE_KEY = "0x4AAAAAAGuQWKIjC3Ylo4e4";
 const TURNSTILE_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,20}$/;
 
