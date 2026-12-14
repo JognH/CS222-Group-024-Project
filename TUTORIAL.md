@@ -164,7 +164,7 @@ const status = await recordResult({
 
 | Field | Required? | Type | Meaning |
 |---|---|---|---|
-| `puzzleType` | ✅ | text | Exactly one of `"wordle"`, `"sudoku"`, `"geography"`, `"maze"` |
+| `puzzleType` | ✅ | text | Exactly one of `"wordle"`, `"sudoku"`, `"geography"`, `"heist"` |
 | `puzzleDate` | ✅ | `"YYYY-MM-DD"` | The day the puzzle belongs to (Step 3) |
 | `solved` | ✅ | `true` / `false` | Whether the player won |
 | `timeSeconds` | optional | whole number ≥ 0 | How long the game took, in seconds |

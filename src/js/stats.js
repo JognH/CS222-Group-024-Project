@@ -7,7 +7,7 @@ const GAME_NAMES = {
     wordle: "Word Game",
     sudoku: "Sudoku",
     geography: "Geography",
-    maze: "Maze"
+    heist: "Heist"
 };
 
 const todayMessage = document.getElementById("today-message");

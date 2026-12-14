@@ -13,7 +13,7 @@ create table public.profiles (
 create table public.puzzle_results (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
-  puzzle_type text not null check (puzzle_type in ('wordle', 'sudoku', 'geography', 'maze')),
+  puzzle_type text not null check (puzzle_type in ('wordle', 'sudoku', 'geography', 'heist')),
   puzzle_date date not null,
   solved boolean not null,
   time_seconds integer check (time_seconds >= 0),
