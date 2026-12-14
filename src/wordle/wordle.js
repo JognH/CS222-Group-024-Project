@@ -1,4 +1,5 @@
-import { recordResult, getMyResult, todayUTC } from "../js/results.js";
+
+import { recordResult, getMyResult } from "../js/results.js";
 
 const WORD_LIST_URL ="https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt";
 
@@ -14,6 +15,7 @@ const board = document.getElementById("wordle-board");
 const keyboard = document.getElementById("keyboard");
 const message = document.getElementById("message");
 const saveStatus = document.getElementById("save-status");
+const hint = document.getElementById("hint");
 
 const SAVE_MESSAGES = {
     "saved": "Result saved to your stats.",
@@ -33,14 +35,23 @@ let validWords = new Set();
 let currentRow = 0;
 let currentGuess = "";
 let gameOver = true; // stays true until the word list has loaded
-let puzzleDate = "";  // the UTC day this puzzle belongs to, e.g. "2026-12-13"
+let puzzleDate = "";  // the Chicago day this puzzle belongs to, e.g. "2026-12-13"
 let startTime = null; // set when the player types their first letter
 let guessedWords = []; // every submitted guess, saved so the board can be shown again later
 
+// Today's date in Chicago time as "YYYY-MM-DD" (same clock as the Sudoku puzzle)
+function getChicagoDate() {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Chicago",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(new Date());
+}
+
 function getDayNumber() {
-    const now = new Date();
-    const todayUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-    return Math.floor((todayUTC - START_DATE) / MS_PER_DAY);
+    const [year, month, day] = getChicagoDate().split("-").map(Number);
+    return Math.floor((Date.UTC(year, month - 1, day) - START_DATE) / MS_PER_DAY);
 }
 
 async function loadWords() {
@@ -95,6 +106,32 @@ function updateRow() {
         cell.textContent = letter;
         cell.classList.toggle("filled", letter !== "");
     }
+    highlightActive();
+}
+
+// Glows the current row and pulses the next empty tile so it's clear where typing goes.
+function highlightActive() {
+    document.querySelectorAll(".wordle-cell.active, .wordle-cell.next").forEach((cell) => {
+        cell.classList.remove("active", "next");
+    });
+    if (gameOver || currentRow >= MAX_GUESSES) return;
+
+    for (let col = 0; col < WORD_LENGTH; col++) {
+        document.getElementById(`cell-${currentRow}-${col}`).classList.add("active");
+    }
+    if (currentGuess.length < WORD_LENGTH) {
+        document.getElementById(`cell-${currentRow}-${currentGuess.length}`).classList.add("next");
+    }
+}
+
+// Shakes a row when the guess is rejected.
+function shakeRow(row) {
+    for (let col = 0; col < WORD_LENGTH; col++) {
+        const cell = document.getElementById(`cell-${row}-${col}`);
+        cell.classList.remove("shake");
+        void cell.offsetWidth; // restarts the animation if it is already running
+        cell.classList.add("shake");
+    }
 }
 
 
@@ -132,12 +169,16 @@ function updateKeyColor(letter, status) {
 }
 
 // Writes a guess into a row and colors its cells and the matching keyboard keys.
-function paintRow(row, guess) {
+function paintRow(row, guess, animate = false) {
     const result = evaluateGuess(guess);
     for (let col = 0; col < WORD_LENGTH; col++) {
         const cell = document.getElementById(`cell-${row}-${col}`);
         cell.textContent = guess[col];
         cell.classList.add("filled", result[col]);
+        if (animate) {
+            cell.style.setProperty("--i", col);
+            cell.classList.add("reveal");
+        }
         updateKeyColor(guess[col], result[col]);
     }
 }
@@ -145,15 +186,17 @@ function paintRow(row, guess) {
 function submitGuess() {
     if (currentGuess.length < WORD_LENGTH) {
         message.textContent = "Not enough letters.";
+        shakeRow(currentRow);
         return;
     }
 
     if (!validWords.has(currentGuess)) {
         message.textContent = "Not in word list.";
+        shakeRow(currentRow);
         return;
     }
 
-    paintRow(currentRow, currentGuess);
+    paintRow(currentRow, currentGuess, true);
     guessedWords.push(currentGuess);
 
     const guessesUsed = currentRow + 1;
@@ -168,11 +211,15 @@ function submitGuess() {
 
     if (currentRow === MAX_GUESSES) {
         finishGame(false, guessesUsed);
+    } else {
+        updateRow();
     }
 }
 
 function finishGame(won, guessesUsed) {
     gameOver = true;
+    hint.hidden = true;
+    highlightActive();
     message.textContent = won
         ? "You got it! Great job!"
         : `Out of guesses! The word was ${answer.toUpperCase()}.`;
@@ -207,6 +254,7 @@ function handleKey(key) {
     } else if (/^[a-z]$/.test(key) && currentGuess.length < WORD_LENGTH) {
         if (startTime === null) {
             startTime = Date.now();
+            hint.hidden = true;
         }
         currentGuess += key;
         updateRow();
@@ -247,7 +295,7 @@ async function startGame() {
         const words = await loadWords();
         validWords = new Set(words);
         answer = pickDailyWord(words);
-        puzzleDate = todayUTC();
+        puzzleDate = getChicagoDate();
 
         // A logged-in player who already finished today sees their board instead of a new game.
         const previous = await getMyResult("wordle", puzzleDate);
@@ -258,6 +306,8 @@ async function startGame() {
 
         gameOver = false;
         message.textContent = "";
+        hint.hidden = false;
+        highlightActive();
     } catch (error) {
         console.error(error);
         message.textContent = "Could not load the word list. Check your connection and refresh.";

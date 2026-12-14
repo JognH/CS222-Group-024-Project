@@ -1,105 +1,217 @@
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    text-align: center;
-}
 
-header {
-    background-color: #f2f2f2;
-    padding: 30px;
-}
+/* Shared theme (colors, background, header, blocks, buttons) comes from ../styles.css */
 
-header a {
+header a.back-link {
+    display: inline-block;
+    margin-top: 10px;
     text-decoration: none;
-    color: black;
+    font-weight: bold;
+    color: var(--muted);
+    transition: color 0.2s;
 }
 
-main {
-    padding: 40px;
+header a.back-link:hover {
+    color: var(--yellow);
 }
+
+.hint {
+    margin: 0;
+    font-weight: 800;
+    color: var(--yellow);
+}
+
+.rules {
+    max-width: 520px;
+    margin: 0 auto 10px;
+    color: var(--muted);
+}
+
+/* Little color legend inside the rules text */
+.swatch {
+    display: inline-block;
+    padding: 0 8px;
+    border-radius: 5px;
+    font-weight: 800;
+}
+
+.swatch.correct { background: var(--green);  color: #05302c; }
+.swatch.present { background: var(--yellow); color: #3a2e00; }
+.swatch.absent  { background: #3a3670;       color: var(--text); }
+
+/* ---------- Board ---------- */
 
 #wordle-board {
     display: grid;
-    grid-template-columns: repeat(5, 55px);
-    gap: 5px;
+    grid-template-columns: repeat(5, 58px);
+    gap: 6px;
     justify-content: center;
     margin: 30px auto;
 }
 
 .wordle-cell {
-    width: 55px;
-    height: 55px;
-    border: 2px solid #cccccc;
+    width: 58px;
+    height: 58px;
+    border: 2px solid var(--card-border);
+    border-radius: 8px;
+    background-color: var(--card);
     box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
-    font-weight: bold;
+    font-family: 'Lilita One', Arial, sans-serif;
+    font-size: 30px;
+    color: var(--text);
     text-transform: uppercase;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
 }
 
 .wordle-cell.filled {
-    border-color: #888888;
+    border-color: var(--muted);
+    animation: pop 0.12s ease-out;
 }
 
-.correct {
-    background-color: #6aaa64;
-    border-color: #6aaa64;
-    color: white;
+/* Current row: blue outline; next empty tile: pulsing yellow cursor */
+.wordle-cell.active,
+.wordle-cell.active.filled {
+    border-color: var(--blue);
 }
 
-.present {
-    background-color: #c9b458;
-    border-color: #c9b458;
-    color: white;
+.wordle-cell.next {
+    border-color: var(--yellow);
+    animation: pulse 1.4s ease-in-out infinite;
 }
 
-.absent {
-    background-color: #787c7e;
-    border-color: #787c7e;
-    color: white;
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 0 0 rgba(255, 217, 61, 0); }
+    50%      { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 0 16px rgba(255, 217, 61, 0.55); }
 }
+
+/* Rejected guess */
+.wordle-cell.shake {
+    animation: shake 0.4s;
+}
+
+@keyframes shake {
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+/* Tiles flip in one by one when a guess is submitted */
+.wordle-cell.reveal {
+    animation: flip 0.45s ease-out both;
+    animation-delay: calc(var(--i) * 0.12s);
+}
+
+@keyframes flip {
+    0%   { transform: rotateX(90deg); }
+    100% { transform: rotateX(0deg); }
+}
+
+@keyframes pop {
+    50% { transform: scale(1.1); }
+}
+
+.wordle-cell.correct,
+.key.correct {
+    background-color: var(--green);
+    border-color: var(--green);
+    color: #05302c;
+}
+
+.wordle-cell.present,
+.key.present {
+    background-color: var(--yellow);
+    border-color: var(--yellow);
+    color: #3a2e00;
+}
+
+.wordle-cell.absent,
+.key.absent {
+    background-color: #3a3670;
+    border-color: #3a3670;
+    color: var(--muted);
+}
+
+/* ---------- Messages ---------- */
+
+#message {
+    font-weight: 800;
+    margin-top: 15px;
+    min-height: 1.5em;
+    color: var(--yellow);
+}
+
+#save-status {
+    min-height: 1.5em;
+    margin-top: 0;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+/* ---------- On-screen keyboard ---------- */
 
 #keyboard {
-    margin: 20px auto;
+    max-width: 500px;
+    margin: 20px auto 0;
+    padding: 0 6px;
 }
 
 .keyboard-row {
     display: flex;
     justify-content: center;
-    gap: 5px;
-    margin-bottom: 5px;
+    gap: 6px;
+    margin-bottom: 6px;
 }
 
 .key {
-    min-width: 36px;
-    height: 50px;
-    padding: 0 8px;
-    border: none;
-    border-radius: 4px;
-    background-color: #d3d6da;
-    font-size: 14px;
-    font-weight: bold;
+    flex: 1;
+    min-width: 0;
+    max-width: 48px;
+    height: 54px;
+    padding: 0;
+    border: 2px solid var(--card-border);
+    border-radius: 8px;
+    background-color: #2a2660;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
     text-transform: uppercase;
     cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+    transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.key:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
 }
 
 .key.wide {
-    min-width: 60px;
+    flex: 1.6;
+    max-width: 72px;
+    font-size: 13px;
 }
 
-.game-controls {
-    margin-top: 20px;
+@media (prefers-reduced-motion: reduce) {
+    .wordle-cell,
+    .key {
+        animation: none !important;
+    }
 }
 
-.game-controls button {
-    margin: 5px;
-    padding: 10px 15px;
-}
+@media (max-width: 420px) {
+    #wordle-board {
+        grid-template-columns: repeat(5, 52px);
+        gap: 5px;
+    }
 
-#message {
-    font-weight: bold;
-    margin-top: 15px;
-    min-height: 1.2em;
+    .wordle-cell {
+        width: 52px;
+        height: 52px;
+        font-size: 26px;
+    }
+
+    main {
+        padding: 25px 12px;
+    }
 }
