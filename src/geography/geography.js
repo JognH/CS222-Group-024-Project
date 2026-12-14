@@ -58,8 +58,7 @@ const mysteryData = countryData[mysteryCountry];
 
 const MAX_TRIES = 6;
 const NUM_HINTS = 8;
-const BASE_SCORE = 1000;
-const POINTS_PER_EXTRA_TRY = 100;
+const SCORE_BY_TRY = [1000, 750, 500, 300, 200, 100];
 
 function formatLanguages(languages) {
     const names = [];
@@ -144,8 +143,7 @@ function updateTries() {
 }
 
 function calculateScore() {
-    return Math.max(0,
-        BASE_SCORE - triesUsed * POINTS_PER_EXTRA_TRY);
+    return SCORE_BY_TRY[triesUsed] ?? 0;
 }
 
 function updateScore() {

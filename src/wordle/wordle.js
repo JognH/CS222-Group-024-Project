@@ -5,6 +5,7 @@ const WORD_LIST_URL ="https://raw.githubusercontent.com/dwyl/english-words/maste
 
 const WORD_LENGTH = 5;
 const MAX_GUESSES = 6;
+const SCORE_BY_GUESS = [1000, 750, 500, 300, 200, 100];
 
 const START_DATE = Date.UTC(2026, 0, 1);
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -16,6 +17,7 @@ const keyboard = document.getElementById("keyboard");
 const message = document.getElementById("message");
 const saveStatus = document.getElementById("save-status");
 const hint = document.getElementById("hint");
+const scoreDisplay = document.getElementById("score");
 
 const SAVE_MESSAGES = {
     "saved": "Result saved to your stats.",
@@ -66,6 +68,16 @@ async function loadWords() {
 
 function pickDailyWord(words) {
     return words[(getDayNumber() * DAY_STEP) % words.length];
+}
+
+function calculateScore(guessesUsed) {
+    return SCORE_BY_GUESS[guessesUsed - 1] ?? 0;
+}
+
+function updateScore() {
+    const nextGuess = currentRow + 1;
+    scoreDisplay.textContent =
+        `Score: ${SCORE_BY_GUESS[nextGuess - 1] ?? 0}`;
 }
 
 function createBoard() {
@@ -214,6 +226,7 @@ function submitGuess() {
         finishGame(false, guessesUsed);
     } else {
         updateRow();
+        updateScore();
     }
 }
 
@@ -221,13 +234,18 @@ function finishGame(won, guessesUsed) {
     gameOver = true;
     hint.hidden = true;
     highlightActive();
+
+    const score = won ? calculateScore(guessesUsed) : 0;
+    scoreDisplay.textContent = `Score: ${score}`;
+
     message.textContent = won
-        ? "You got it! Great job!"
-        : `Out of guesses! The word was ${answer.toUpperCase()}.`;
-    saveResult(won, guessesUsed);
+        ? `You got it! Great job! Score: ${score}`
+        : `Out of guesses! The word was ${answer.toUpperCase()}. Score: 0`;
+
+    saveResult(won, guessesUsed, score);
 }
 
-async function saveResult(won, guessesUsed) {
+async function saveResult(won, guessesUsed, score) {
     if (isAdminReplay) {
         saveStatus.textContent = "Test mode: result not saved.";
         return;
@@ -242,6 +260,7 @@ async function saveResult(won, guessesUsed) {
         solved: won,
         timeSeconds,
         guesses: guessesUsed,
+        points: score,
         details: { words: guessedWords }
     });
 
@@ -316,6 +335,7 @@ async function startGame() {
         gameOver = false;
         message.textContent = "";
         hint.hidden = false;
+        updateScore();
         highlightActive();
     } catch (error) {
         console.error(error);
