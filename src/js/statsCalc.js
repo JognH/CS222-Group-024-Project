@@ -29,17 +29,17 @@ export function winRate(results) {
     return Math.round((wins / results.length) * 100);
 }
 
-// Solved games only, skipping games that did not record a time.
+// All games, won or lost, skipping games that did not record a time.
 export function averageTime(results) {
     const times = results
-        .filter((r) => r.solved && r.time_seconds !== null)
+        .filter((r) => r.time_seconds !== null)
         .map((r) => r.time_seconds);
     return average(times);
 }
 
 export function averageGuesses(results) {
     const guesses = results
-        .filter((r) => r.solved && r.guesses !== null)
+        .filter((r) => r.guesses !== null)
         .map((r) => r.guesses);
     return average(guesses);
 }
