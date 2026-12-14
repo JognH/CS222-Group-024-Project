@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -13,7 +14,11 @@
 
 <body>
     <header>
-    <h1>Daily Puzzle Hub</h1>
+        <h1 class="block-title" aria-label="Daily Puzzle">
+            <span class="block b1">D</span><span class="block b2">A</span><span class="block b3">I</span><span class="block b4">L</span><span class="block b5">Y</span>
+            <span class="block-gap"></span>
+            <span class="block b3">P</span><span class="block b1">U</span><span class="block b5">Z</span><span class="block b2">Z</span><span class="block b4">L</span><span class="block b3">E</span>
+        </h1>
         <nav>
             <a href="index.html">Home</a>
             <a id="auth-link" href="#">Login</a>
@@ -21,6 +26,13 @@
         </nav>
     </header>
     <main>
+        <section id="daily-pick" class="daily-pick">
+            <p class="daily-label">TODAY'S PUZZLE</p>
+            <h3 id="daily-name"></h3>
+            <p id="daily-desc"></p>
+            <a id="daily-link" class="play-button" href="#"></a>
+        </section>
+
         <h2>Choose a Puzzle</h2>
         <div class="game-list">
             <div class="puzzle-card">

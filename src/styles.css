@@ -1,12 +1,43 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+:root {
+    --bg: #0d0b1e;
+    --card: #1a1738;
+    --card-border: #342f66;
+    --text: #e9e7ff;
+    --muted: #9b97c9;
+    --red: #ff4d6d;
+    --orange: #ff9f1c;
+    --yellow: #ffd93d;
+    --green: #2ec4b6;
+    --blue: #4d9fff;
+}
+
 body {
-    font-family: Arial, sans-serif;
+    font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
     margin: 0;
     text-align: center;
+    color: var(--text);
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(circle at 15% 20%, rgba(77, 159, 255, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(255, 77, 109, 0.15), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(46, 196, 182, 0.15), transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: auto, auto, auto, 40px 40px, 40px 40px;
+    background-attachment: fixed;
 }
 
 header {
-    background-color: #f2f2f2;
+    background-color: rgba(13, 11, 30, 0.7);
+    border-bottom: 3px solid var(--card-border);
     padding: 30px;
+    backdrop-filter: blur(6px);
 }
 
 main {
@@ -17,6 +48,10 @@ h1 {
     margin-bottom: 10px;
 }
 
+h2 {
+    color: var(--text);
+}
+
 nav {
     margin-top: 20px;
 }
@@ -24,8 +59,98 @@ nav {
 nav a {
     margin: 0 10px;
     text-decoration: none;
-    color: black;
+    color: var(--muted);
+    font-weight: bold;
+    transition: color 0.2s;
 }
+
+nav a:hover {
+    color: var(--yellow);
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+}
+
+/* ---------- Toy block title ---------- */
+
+.block-title {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 10px;
+}
+
+.block {
+    font-family: 'Lilita One', 'Arial Black', sans-serif;
+    font-size: clamp(28px, 6vw, 52px);
+    width: 1.35em;
+    height: 1.35em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    border-radius: 10px;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+    box-shadow:
+        inset 0 -6px 0 rgba(0, 0, 0, 0.25),
+        inset 0 4px 0 rgba(255, 255, 255, 0.3),
+        0 6px 0 rgba(0, 0, 0, 0.45);
+    transition: transform 0.2s;
+    cursor: default;
+}
+
+.block-gap {
+    width: 18px;
+}
+
+.b1 { background: var(--red);    transform: rotate(-4deg); }
+.b2 { background: var(--orange); transform: rotate(3deg); }
+.b3 { background: var(--green);  transform: rotate(-2deg); }
+.b4 { background: var(--blue);   transform: rotate(5deg); }
+.b5 { background: var(--yellow); color: #3a2e00; text-shadow: none; transform: rotate(-3deg); }
+
+.block:hover { transform: translateY(-6px) rotate(0deg); }
+
+/* ---------- Today's puzzle ---------- */
+
+.daily-pick {
+    max-width: 420px;
+    margin: 20px auto 40px;
+    padding: 25px 30px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #26225a, #1a1738);
+    border: 2px solid var(--yellow);
+    box-shadow: 0 0 25px rgba(255, 217, 61, 0.25);
+}
+
+.daily-label {
+    margin: 0 0 5px;
+    font-size: 13px;
+    letter-spacing: 3px;
+    font-weight: bold;
+    color: var(--yellow);
+}
+
+.daily-pick h3 {
+    margin: 5px 0;
+    font-family: 'Lilita One', Arial, sans-serif;
+    font-size: 32px;
+    font-weight: normal;
+}
+
+.daily-pick p {
+    color: var(--muted);
+}
+
+.daily-pick .daily-label {
+    color: var(--yellow);
+}
+
+/* ---------- Puzzle cards ---------- */
 
 .game-list {
     display: flex;
@@ -40,15 +165,37 @@ nav a {
 .puzzle-card {
     width: 300px;
     padding: 30px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
+    background-color: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 12px;
     box-sizing: border-box;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.puzzle-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--blue);
+    box-shadow: 0 8px 20px rgba(77, 159, 255, 0.25);
+}
+
+.puzzle-card p {
+    color: var(--muted);
+}
+
+button,
+input {
+    font-family: inherit;
 }
 
 button {
     padding: 10px 20px;
     font-size: 16px;
+    font-weight: 700;
     cursor: pointer;
+    color: var(--text);
+    background-color: #2a2660;
+    border: 2px solid var(--card-border);
+    border-radius: 6px;
 }
 
 button:disabled {
@@ -60,28 +207,31 @@ button:disabled {
     display: inline-block;
     padding: 10px 20px;
     text-decoration: none;
-    color: black;
-    border: 1px solid #999;
-    border-radius: 4px;
+    font-weight: 800;
+    color: #1a1738;
+    background-color: var(--yellow);
+    border: 2px solid var(--yellow);
+    border-radius: 6px;
+    box-shadow: 0 4px 0 #b89b1e;
+    transition: transform 0.1s, box-shadow 0.1s;
 }
 
-.today-box {
-    max-width: 640px;
-    margin: 0 auto 40px;
-    padding: 20px 30px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
+.play-button:hover {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #b89b1e;
 }
 
-.today-game {
-    padding: 10px 0;
-    border-top: 1px solid #eee;
+.play-button.disabled {
+    background-color: #3a3670;
+    border-color: #3a3670;
+    color: var(--muted);
+    box-shadow: none;
+    cursor: not-allowed;
+    pointer-events: none;
 }
 
-.today-game h3 {
-    margin: 0 0 6px;
-}
-
-.today-game p {
-    margin: 4px 0;
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
 }

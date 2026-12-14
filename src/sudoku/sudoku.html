@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -5,13 +6,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sudoku - Daily Puzzle Hub</title>
+    <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="sudoku.css">
 </head>
 
 <body>
     <header>
-        <h1>Sudoku</h1>
-        <a href="../index.html">Back to Home</a>
+        <h1 class="block-title" aria-label="Sudoku">
+            <span class="block b1">S</span><span class="block b2">U</span><span class="block b3">D</span><span class="block b4">O</span><span class="block b5">K</span><span class="block b1">U</span>
+        </h1>
+        <a class="back-link" href="../index.html">Back to Home</a>
     </header>
     <main>
         <h2>Today's Sudoku</h2>
@@ -28,6 +32,7 @@
             <button id="check-button">Check Puzzle</button>
             <button id="clear-button">Clear Answers</button>
         </div>
+
         <p id="message"></p>
     </main>
     <script src="sudoku.js"></script>
