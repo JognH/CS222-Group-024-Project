@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -21,8 +22,8 @@
         </h1>
         <nav>
             <a href="index.html">Home</a>
+            <a id="stats-link" href="stats.html">My Stats</a>
             <a id="auth-link" href="#">Login</a>
-            <a id="stats-link" href="stats.html" hidden>My Stats</a>
         </nav>
     </header>
     <main>
@@ -57,6 +58,68 @@
             </div>
         </div>
     </main>
+    <script>
+        // Picks today's featured puzzle and fills in the "Today's Puzzle" card.
+        (function () {
+        const START_DATE = Date.UTC(2026, 0, 1);
+        const MS_PER_DAY = 24 * 60 * 60 * 1000;
+    
+        function getDayNumber() {
+            const now = new Date();
+            const todayUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+            return Math.floor((todayUTC - START_DATE) / MS_PER_DAY);
+        }
+    
+        // Counts the 1s in the binary form of n (5 -> "101" -> 2)
+        function countBinaryOnes(n) {
+            let count = 0;
+            while (n > 0) {
+                count += n & 1;
+                n = n >> 1;
+            }
+            return count;
+        }
+    
+        // href is null for puzzles that aren't built yet (shows "Coming Soon")
+        const puzzles = {
+            sudoku:    { name: "Sudoku",    desc: "Complete a 9×9 Sudoku puzzle.",   href: "sudoku/sudoku.html" },
+            word:      { name: "Word Game", desc: "Guess the daily word.",           href: "wordle/wordle.html" },
+            maze:      { name: "Maze",      desc: "Find your way through the maze.", href: null },
+            geography: { name: "Geography", desc: "Test your geography knowledge.",  href: "geography/geography.html" }
+        };
+    
+        // Day even/odd x binary-1s even/odd = 4 combinations, one per puzzle
+        function pickDailyPuzzle(day) {
+            const dayIsEven = day % 2 === 0;
+            const onesAreEven = countBinaryOnes(day) % 2 === 0;
+    
+            if (dayIsEven && onesAreEven) {
+                return puzzles.sudoku;
+            } else if (dayIsEven && !onesAreEven) {
+                return puzzles.word;
+            } else if (!dayIsEven && onesAreEven) {
+                return puzzles.maze;
+            } else {
+                return puzzles.geography;
+            }
+        }
+    
+        const todaysPuzzle = pickDailyPuzzle(getDayNumber());
+    
+        document.getElementById("daily-name").textContent = todaysPuzzle.name;
+        document.getElementById("daily-desc").textContent = todaysPuzzle.desc;
+    
+        const dailyLink = document.getElementById("daily-link");
+        if (todaysPuzzle.href) {
+            dailyLink.href = todaysPuzzle.href;
+            dailyLink.textContent = "Play " + todaysPuzzle.name;
+        } else {
+            dailyLink.textContent = "Coming Soon";
+            dailyLink.classList.add("disabled");
+            dailyLink.removeAttribute("href");
+        }
+    })();
+    </script>
     <script type="module" src="js/home.js"></script>
 </body>
 </html>
