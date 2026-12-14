@@ -1,22 +1,22 @@
 
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    text-align: center;
-}
+/* Shared theme (colors, background, header, blocks, buttons) comes from ../styles.css */
 
-header {
-    background-color: #f2f2f2;
-    padding: 30px;
-}
-
-header a {
+header a.back-link {
+    display: inline-block;
+    margin-top: 10px;
     text-decoration: none;
-    color: black;
+    font-weight: bold;
+    color: var(--muted);
+    transition: color 0.2s;
 }
 
-main {
-    padding: 40px;
+header a.back-link:hover {
+    color: var(--yellow);
+}
+
+#tries {
+    color: var(--muted);
+    font-weight: bold;
 }
 
 #hint-grid {
@@ -32,12 +32,13 @@ main {
     min-height: 140px;
     padding: 15px;
     box-sizing: border-box;
-    border: 2px solid #999;
-    border-radius: 10px;
-    background-color: #f2f2f2;
-    color: #888;
-    font-weight: bold;
+    border: 2px dashed var(--card-border);
+    border-radius: 12px;
+    background-color: rgba(26, 23, 56, 0.5);
+    color: var(--card-border);
+    font-weight: 700;
     font-size: 18px;
+    line-height: 1.4;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -46,10 +47,18 @@ main {
 }
 
 .hint-box.unlocked {
-    border-color: black;
-    background-color: white;
-    color: black;
-    font-weight: normal;
+    border-style: solid;
+    border-color: var(--blue);
+    background-color: var(--card);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 17px;
+    box-shadow: 0 0 18px rgba(77, 159, 255, 0.2);
+}
+
+.hint-box img {
+    border-radius: 4px;
+    max-width: 100%;
 }
 
 .game-controls {
@@ -60,6 +69,25 @@ main {
     padding: 10px 15px;
     font-size: 16px;
     width: 250px;
+    max-width: 100%;
+    box-sizing: border-box;
+    color: var(--text);
+    background-color: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 6px;
+}
+
+.game-controls input::placeholder {
+    color: var(--muted);
+}
+
+.game-controls input:focus {
+    outline: none;
+    border-color: var(--yellow);
+}
+
+.game-controls input:disabled {
+    opacity: 0.5;
 }
 
 .game-controls button {
@@ -70,4 +98,11 @@ main {
 #message {
     font-weight: bold;
     margin-top: 15px;
+    color: var(--yellow);
+}
+
+@media (max-width: 640px) {
+    #hint-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }

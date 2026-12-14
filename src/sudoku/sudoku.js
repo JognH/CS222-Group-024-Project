@@ -1,3 +1,5 @@
+import { recordResult, todayUTC } from "../js/results.js";
+
 const MIN_CLUES = 30;
 const MAX_CLUES = 36;
 const MIN_CLUES_PER_ROW = 2;
@@ -9,6 +11,7 @@ let puzzle;
 let attempts = 0;
 let elapsedSeconds = 0;
 let timerInterval;
+let puzzleDate = "";
 
 const board = document.getElementById("sudoku-board");
 const checkButton = document.getElementById("check-button");
@@ -17,15 +20,16 @@ const message = document.getElementById("message");
 const attemptsDisplay = document.getElementById("attempts");
 const timerDisplay = document.getElementById("timer");
 const scoreDisplay = document.getElementById("score");
+const saveStatus = document.getElementById("save-status");
+const SAVE_MESSAGES = {
+    "saved": "Result saved to your stats.",
+    "not-logged-in": "Log in to save your result.",
+    "already-played": "You already played today. Only your first result counts.",
+    "error": "Could not save your result."
+};
 
 function getDailySeed() {
-    const chicagoDate = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Chicago",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).format(new Date());
-    return Number(chicagoDate.replaceAll("-", ""));
+    return Number(todayUTC().replaceAll("-", ""));
 }
 
 function createSeededRandom(seed) {
@@ -236,6 +240,19 @@ function calculateScore() {
     return Math.max(0, BASE_SCORE - timePenalty - attemptPenalty);
 }
 
+async function saveResult(score) {
+    saveStatus.textContent = "Saving result...";
+    const status = await recordResult({
+        puzzleType: "sudoku",
+        puzzleDate,
+        solved: true,
+        timeSeconds: elapsedSeconds,
+        guesses: attempts,
+        points: score
+    });
+    saveStatus.textContent = SAVE_MESSAGES[status];
+}
+
 function updateScoreDisplay() {
     scoreDisplay.textContent = `Score: ${calculateScore()}`;
 }
@@ -325,6 +342,7 @@ function checkPuzzle() {
 
         message.textContent =
             `Puzzle complete! ${timerDisplay.textContent}, Attempts: ${attempts}, Score: ${score}`;
+        saveResult(score);
     }
 }
 
@@ -341,6 +359,7 @@ function clearAnswers() {
 }
 
 function loadDailyPuzzle() {
+    puzzleDate = todayUTC();
     solution = generateSolvedBoard();
     puzzle = createPuzzle(solution);
     attempts = 0;
@@ -355,6 +374,7 @@ function loadDailyPuzzle() {
     );
     createBoard();
     message.textContent = "";
+    saveStatus.textContent = "";
 }
 
 checkButton.addEventListener("click", checkPuzzle);
