@@ -88,8 +88,8 @@ as $$
   select
     count(*),
     count(*) filter (where solved),
-    round(avg(time_seconds) filter (where solved), 1),
-    round(avg(guesses) filter (where solved), 1)
+    round(avg(time_seconds), 1),
+    round(avg(guesses), 1)
   from public.puzzle_results
   where puzzle_type = p_puzzle_type
     and puzzle_date = p_puzzle_date;

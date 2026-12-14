@@ -103,9 +103,9 @@ function showGame(type, stats) {
 
     addRow(card, "Played", stats.played);
     addRow(card, "Win rate", `${stats.winRate}%`);
-    addRow(card, "Average time (solved)", formatTime(stats.averageTime));
+    addRow(card, "Average time", formatTime(stats.averageTime));
     if (stats.averageGuesses !== null) {
-        addRow(card, "Average guesses (solved)", formatNumber(stats.averageGuesses));
+        addRow(card, "Average guesses", formatNumber(stats.averageGuesses));
     }
     addRow(card, "Current streak", stats.currentStreak);
     addRow(card, "Best streak", stats.bestStreak);
