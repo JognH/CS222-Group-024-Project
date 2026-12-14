@@ -1,5 +1,5 @@
-
 import { recordResult, getMyResult } from "../js/results.js";
+import { isAdmin } from "../js/auth.js";
 
 const WORD_LIST_URL ="https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt";
 
@@ -38,6 +38,7 @@ let gameOver = true; // stays true until the word list has loaded
 let puzzleDate = "";  // the Chicago day this puzzle belongs to, e.g. "2026-12-13"
 let startTime = null; // set when the player types their first letter
 let guessedWords = []; // every submitted guess, saved so the board can be shown again later
+let isAdminReplay = false; // an admin playing again from the picker; nothing is saved
 
 // Today's date in Chicago time as "YYYY-MM-DD" (same clock as the Sudoku puzzle)
 function getChicagoDate() {
@@ -227,6 +228,11 @@ function finishGame(won, guessesUsed) {
 }
 
 async function saveResult(won, guessesUsed) {
+    if (isAdminReplay) {
+        saveStatus.textContent = "Test mode: result not saved.";
+        return;
+    }
+
     saveStatus.textContent = "Saving result...";
     const timeSeconds = Math.round((Date.now() - startTime) / 1000);
 
@@ -298,7 +304,10 @@ async function startGame() {
         puzzleDate = getChicagoDate();
 
         // A logged-in player who already finished today sees their board instead of a new game.
-        const previous = await getMyResult("wordle", puzzleDate);
+        // ?replay=1 only works for admins; everyone else gets the normal check.
+        const wantsReplay = new URLSearchParams(window.location.search).has("replay");
+        isAdminReplay = wantsReplay && await isAdmin();
+        const previous = isAdminReplay ? null : await getMyResult("wordle", puzzleDate);
         if (previous) {
             showPreviousGame(previous);
             return;
