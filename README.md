@@ -1,6 +1,6 @@
 # CS222 Group 024 Project — Daily Puzzle Hub
 
-Daily Puzzle Hub is a collection of daily puzzle games developed for CS 222. The site includes Sudoku, a Wordle-style word game, a geography guessing game, and a maze game, along with user accounts and statistics tracking.
+Daily Puzzle Hub is a collection of daily puzzle games developed for CS 222. The site includes Sudoku, a Wordle-style word game, a geography guessing game, and a stealth heist game, along with user accounts and statistics tracking.
 
 ## Features
 
