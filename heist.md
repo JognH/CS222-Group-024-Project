@@ -10,12 +10,13 @@ Every player gets the same map each day. The thief moves one tile per turn, and 
 
 1. Look at today's map and study the guards' patrol routes.
 2. Move turn by turn: collect loot, avoid vision cones, reach the exit.
-3. If caught, restart (the attempt count is recorded).
+3. If caught, restart. The page remembers your best (fewest) turn count for the day.
 4. Escape and see your score against par.
 
 ## The board
 
-- Grid of about 9×9 tiles: floor, wall, door, exit, loot, and hiding spot.
+- Grid of about 9×9 tiles: floor, wall and exit.
+- Apart from that, a tile holds at most one thing: a guard, the thief or loot.
 - The thief starts on a fixed tile; the exit is fixed.
 
 ## Turns
@@ -29,8 +30,8 @@ Every player gets the same map each day. The thief moves one tile per turn, and 
 - Each guard has a vision cone (for example 3 tiles forward, blocked by walls).
 - Ending a turn inside a vision cone means being caught.
 - Guard types:
-  - **Patroller**: walks a fixed loop.
-  - **Sentry**: stands still and turns to face a new direction every 2 turns.
+  - **Moving**: walks a fixed loop.
+  - **Stationary**: stands still and turns to face a new direction every 2 turns.
   - **Camera**: fixed in place, sweeps back and forth.
 
 ## Loot
@@ -39,19 +40,15 @@ Every player gets the same map each day. The thief moves one tile per turn, and 
 - Only reaching the exit is required; loot is optional points.
 - Higher-value loot sits in riskier spots, so the player chooses how much risk to take.
 
-## Daily tool
+## Tools
 
-Each day the player gets a random tool with one use:
+Before their first move, the player picks one of three tools. It has one use per attempt:
 
 - **Smoke**: blocks vision in a 3×3 area for 2 turns.
 - **Noise**: pulls the nearest guard toward a chosen tile.
 - **Dash**: move 2 tiles in one turn.
 
-The tool changes the best route, so each day plays differently without adding new rules.
-
-## Hiding spots
-
-Standing on a hiding tile (closet, plant) makes the thief invisible to guards, but she can't pick up loot that turn.
+Each tool suggests a different route, so players can try the same map in different ways. The share text shows which tool was picked.
 
 ## Scoring
 
@@ -65,7 +62,7 @@ Standing on a hiding tile (closet, plant) makes the thief invisible to guards, b
 Heist #142 🗝️
 💎💎💎⬜ 3/4 loot
 ⏱️ 18 turns (par 16)
-🔁 2 attempts
+🧰 Smoke bomb
 ```
 
 ## Daily map
