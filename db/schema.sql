@@ -97,3 +97,77 @@ $$;
 
 revoke execute on function public.daily_puzzle_stats(text, date) from public, anon;
 grant execute on function public.daily_puzzle_stats(text, date) to authenticated;
+
+-- =====================================================
+-- 7. LET USERS CHANGE THEIR OWN USERNAME (settings page)
+-- =====================================================
+create policy "Users can update their own profile"
+  on public.profiles for update
+  to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
+
+-- Only the username column can be changed, not id or created_at
+grant update (username) on public.profiles to authenticated;
+
+-- ===========================================================================
+-- 8. EMAIL CHANGE PROGRESS: which confirmation links have been clicked
+--    With "Secure email change", Supabase emails a link to the current AND
+--    the new address. Clicking one blanks out that address's token in
+--    auth.users. This tells the settings page which one is still waiting,
+--    and when the links were sent (they expire after 20 minutes), without
+--    ever sending the tokens themselves to the browser.
+-- ===========================================================================
+drop function if exists public.email_change_status();
+
+create function public.email_change_status()
+returns table (
+  new_email text,
+  current_confirmed boolean,
+  new_confirmed boolean,
+  sent_at timestamptz
+)
+language sql
+stable
+security definer set search_path = ''
+as $$
+  select
+    u.email_change,
+    u.email_change_confirm_status > 0 and coalesce(u.email_change_token_current, '') = '',
+    u.email_change_confirm_status > 0 and coalesce(u.email_change_token_new, '') = '',
+    u.email_change_sent_at
+  from auth.users u
+  where u.id = (select auth.uid())
+    and coalesce(u.email_change, '') <> '';
+$$;
+
+revoke execute on function public.email_change_status() from public, anon;
+grant execute on function public.email_change_status() to authenticated;
+
+-- ===========================================================================
+-- 9. CANCEL A PENDING EMAIL CHANGE ("Cancel change" on the settings page,
+--    and automatically once the links expire)
+--    Supabase has no built-in way to cancel, so this clears the pending
+--    change for the logged-in user only. It also deletes the link tokens,
+--    so the old links stop working instead of finishing the change later.
+-- ===========================================================================
+create function public.cancel_email_change()
+returns void
+language sql
+security definer set search_path = ''
+as $$
+  delete from auth.one_time_tokens
+  where user_id = (select auth.uid())
+    and token_type in ('email_change_token_current', 'email_change_token_new');
+
+  update auth.users
+  set email_change = '',
+      email_change_token_current = '',
+      email_change_token_new = '',
+      email_change_confirm_status = 0,
+      email_change_sent_at = null
+  where id = (select auth.uid());
+$$;
+
+revoke execute on function public.cancel_email_change() from public, anon;
+grant execute on function public.cancel_email_change() to authenticated;

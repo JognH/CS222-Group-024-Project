@@ -1,13 +1,24 @@
-import { supabase } from "./supabase.js";
+import { supabase, SUPABASE_URL, SUPABASE_KEY } from "./supabase.js";
 
 const SITE_KEY = "0x4AAAAAAGuQWKIjC3Ylo4e4";
 const TURNSTILE_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,20}$/;
+export const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,20}$/;
 
 const DIALOG_HTML = `
 <dialog id="auth-dialog">
     <form id="auth-form">
         <h2 id="auth-title">Log In</h2>
+        <div id="signup-closed" class="signup-closed" role="alert" hidden>
+            <svg class="signup-closed-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="7.03,1 16.97,1 23,7.03 23,16.97 16.97,23 7.03,23 1,16.97 1,7.03" />
+                <rect x="10.75" y="5.5" width="2.5" height="8.5" rx="1.25" />
+                <circle cx="12" cy="17.5" r="1.5" />
+            </svg>
+            <div>
+                <h3>Signing up is currently disabled</h3>
+                <p>We are doing maintenance on the account system, check back soon!</p>
+            </div>
+        </div>
         <input id="auth-username" type="text" placeholder="Username" hidden>
         <input id="auth-email" type="email" placeholder="Email" required>
         <input id="auth-password" type="password" placeholder="Password" required>
@@ -28,6 +39,7 @@ let captchaToken = null;
 let widgetId = null;
 let turnstileLoading = null;
 let resolveDialog = null;  // finishes the promise from openAuthDialog()
+let signupsDisabled = false;
 
 // ---------- Public functions (what other files use) ----------
 
@@ -82,6 +94,8 @@ function setUpDialog() {
         dialog: byId("auth-dialog"),
         form: byId("auth-form"),
         title: byId("auth-title"),
+        signupClosed: byId("signup-closed"),
+        turnstileBox: byId("turnstile-box"),
         username: byId("auth-username"),
         email: byId("auth-email"),
         password: byId("auth-password"),
@@ -109,6 +123,26 @@ function setUpDialog() {
     });
 
     elements.form.addEventListener("submit", handleSubmit);
+
+    checkSignupsAllowed();
+}
+
+// Asks Supabase whether "Allow new users to sign up" is turned on.
+async function checkSignupsAllowed() {
+    try {
+        const response = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+            headers: { apikey: SUPABASE_KEY }
+        });
+        const settings = await response.json();
+        signupsDisabled = settings.disable_signup === true;
+    } catch {
+        signupsDisabled = false; // if the check fails, Supabase still blocks the signup
+    }
+
+    // If the answer arrives after someone already clicked "Sign up", redraw the form.
+    if (mode === "signup") {
+        setMode("signup");
+    }
 }
 
 function setMode(newMode) {
@@ -117,8 +151,19 @@ function setMode(newMode) {
 
     elements.title.textContent = isSignup ? "Sign Up" : "Log In";
     elements.submit.textContent = isSignup ? "Sign Up" : "Log In";
-    elements.username.hidden = !isSignup;
-    elements.username.required = isSignup;
+    const closed = isSignup && signupsDisabled;
+
+    // When sign-ups are off, swap the form fields for the "disabled" banner.
+    elements.signupClosed.hidden = !closed;
+    elements.username.hidden = !isSignup || closed;
+    elements.username.required = isSignup && !closed;
+    elements.email.hidden = closed;
+    elements.email.required = !closed;
+    elements.password.hidden = closed;
+    elements.password.required = !closed;
+    elements.turnstileBox.hidden = closed;
+    elements.submit.hidden = closed;
+
     elements.switchText.textContent = isSignup ? "Already have an account?" : "Don't have an account?";
     elements.switchLink.textContent = isSignup ? "Log in" : "Sign up";
     elements.message.textContent = "";
@@ -171,7 +216,7 @@ function sendAuthRequest(username, email, password) {
             email,
             password,
             options: {
-                data: { username },
+                data: { username, display_name: username },
                 captchaToken,
                 // Where the confirmation email link sends people
                 emailRedirectTo: new URL("../confirmed.html", import.meta.url).href
@@ -187,6 +232,10 @@ function sendAuthRequest(username, email, password) {
 
 async function handleSubmit(event) {
     event.preventDefault();
+
+    if (mode === "signup" && signupsDisabled) {
+        return; // the banner already explains why
+    }
 
     if (!captchaToken) {
         elements.message.textContent = "Please complete the human check.";

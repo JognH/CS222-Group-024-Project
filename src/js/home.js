@@ -1,29 +1,18 @@
-import { supabase } from "./supabase.js";
-import { getCurrentUser, getUsername, openAuthDialog, isAdmin } from "./auth.js";
+import { getCurrentUser, openAuthDialog } from "./auth.js";
+import { setUpAccountMenu } from "./account.js";
 
-const authLink = document.getElementById("auth-link");
 const statsLink = document.getElementById("stats-link");
 const adminButton = document.getElementById("admin-open");
 
-async function updateAuthLink() {
-    const user = await getCurrentUser();
-    authLink.textContent = user ? `Logout (${await getUsername(user)})` : "Login";
-    statsLink.hidden = !user;
-    adminButton.hidden = !(user && await isAdmin());
-}
-
-authLink.addEventListener("click", async (event) => {
-    event.preventDefault();
-    if (await getCurrentUser()) {
-        await supabase.auth.signOut();
-    } else {
-        await openAuthDialog();
+const refreshAccount = setUpAccountMenu({
+    onChange: (user, admin) => {
+        statsLink.hidden = !user;
+        adminButton.hidden = !admin;
     }
-    updateAuthLink();
 });
 
 // Pages this site may send people back to after logging in.
-const RETURN_PAGES = ["stats.html"];
+const RETURN_PAGES = ["stats.html", "settings.html"];
 
 async function handleLoginRequest() {
     const params = new URLSearchParams(window.location.search);
@@ -42,8 +31,9 @@ async function handleLoginRequest() {
     const user = await openAuthDialog();
     if (user && RETURN_PAGES.includes(returnPage)) {
         window.location.href = returnPage;
+        return;
     }
+    refreshAccount();
 }
 
-updateAuthLink();
 handleLoginRequest();

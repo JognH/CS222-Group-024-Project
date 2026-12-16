@@ -21,9 +21,20 @@
         </h1>
         <nav>
             <a href="index.html">Home</a>
-            <a id="stats-link" href="stats.html">My Stats</a>
+            <a id="stats-link" href="stats.html" hidden>My Stats</a>
             <a id="auth-link" href="#">Login</a>
         </nav>
+        <div class="account">
+            <button id="account-button" class="account-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu" hidden>
+                <img id="account-avatar" class="account-avatar" alt="" width="32" height="32">
+                <span id="account-name"></span>
+                <span class="account-arrow" aria-hidden="true">&#9662;</span>
+            </button>
+            <div id="account-menu" class="account-menu" role="menu" hidden>
+                <a href="settings.html" role="menuitem">Settings</a>
+                <button id="logout-button" type="button" role="menuitem">Log out</button>
+            </div>
+        </div>
     </header>
     <main>
         <section id="daily-pick" class="daily-pick">

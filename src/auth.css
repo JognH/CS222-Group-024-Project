@@ -1,10 +1,183 @@
 
 /* Login dialog + stats page. Shared theme variables come from styles.css */
 
-/* ---------- Nav: always show the Stats link next to Login ---------- */
+/* ---------- Account area (top-right of the header) ---------- */
 
-#stats-link[hidden] {
-    display: inline;
+header {
+    position: relative;
+}
+
+/* When logged in: sits on the same line as the nav links, at the right edge.
+   (When logged out, the Login link lives in the centered nav instead.) */
+.account {
+    position: absolute;
+    bottom: 22px;
+    right: 24px;
+    text-align: left;
+}
+
+nav a[hidden],
+.account-button[hidden],
+.account-menu[hidden] {
+    display: none;
+}
+
+.account-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--text);
+    background-color: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.account-button:hover,
+.account-button[aria-expanded="true"] {
+    border-color: var(--yellow);
+}
+
+.account-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--card-border);
+}
+
+/* Blue "verified" badge after an admin's username (added by showVerifiedBadge in js/account.js) */
+.verified-badge {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 1em;
+    height: 1em;
+    margin-left: -4px; /* sit a little closer to the name than the flex gap */
+    vertical-align: -0.12em;
+}
+
+.verified-badge svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* Gray "Administrator" chat bubble above the badge on hover */
+.verified-badge::after,
+.verified-badge::before {
+    position: absolute;
+    left: 50%;
+    z-index: 20;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s;
+}
+
+.verified-badge::after {
+    content: attr(data-tip);
+    bottom: calc(100% + 9px);
+    transform: translateX(-50%);
+    padding: 5px 10px;
+    font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: #ffffff;
+    background-color: #5a5870;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* The bubble's little pointer, aimed down at the badge */
+.verified-badge::before {
+    content: "";
+    bottom: calc(100% + 3px);
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-bottom: 0;
+    border-top-color: #5a5870;
+}
+
+.verified-badge:hover::after,
+.verified-badge:hover::before {
+    opacity: 1;
+    visibility: visible;
+}
+
+.verified-seal {
+    fill: var(--blue);
+    stroke: var(--blue);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+.verified-check {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.account-arrow {
+    font-size: 25px;
+    color: var(--muted);
+}
+
+.account-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    min-width: 150px;
+    padding: 6px;
+    background-color: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.account-menu a,
+.account-menu button {
+    padding: 8px 12px;
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    text-decoration: none;
+    color: var(--text);
+    background: none;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.account-menu a:hover,
+.account-menu button:hover {
+    color: var(--yellow);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* On narrow screens, put the account area under the nav instead of in the corner */
+@media (max-width: 700px) {
+    .account {
+        position: relative;
+        bottom: auto;
+        right: auto;
+        display: flex;
+        justify-content: center;
+        margin-top: 12px;
+    }
+
+    .account-menu {
+        right: 50%;
+        transform: translateX(50%);
+    }
 }
 
 /* ---------- Login dialog ---------- */
@@ -127,6 +300,53 @@
 #auth-dialog #auth-message {
     color: #ff8fa3;
     font-weight: 700;
+}
+
+/* "Signing up is currently disabled" banner */
+#auth-dialog .signup-closed {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    background-color: rgba(255, 217, 61, 0.12);
+    border: 2px solid var(--yellow);
+    border-radius: 10px;
+}
+
+#auth-dialog .signup-closed[hidden] {
+    display: none;
+}
+
+.signup-closed-icon {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+}
+
+/* Stop sign: same see-through yellow as the box, solid yellow outline and "!" */
+.signup-closed-icon polygon {
+    fill: rgba(255, 217, 61, 0.12);
+    stroke: var(--yellow);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+.signup-closed-icon rect,
+.signup-closed-icon circle {
+    fill: var(--yellow);
+}
+
+#auth-dialog .signup-closed h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    color: var(--yellow);
+}
+
+#auth-dialog .signup-closed p {
+    margin: 0;
+    color: var(--text);
+    font-weight: 600;
 }
 
 /* ---------- Stats page ---------- */
