@@ -7,7 +7,7 @@ Daily Puzzle Hub is a collection of daily puzzle games developed for CS 222. The
 - Sudoku with unique daily generation
 - Wordle-style daily word game
 - Geography guessing game with progressive hints
-- Maze game
+- Heist game to escape with as much loot as possible
 - Supabase login/signup
 - Personal and daily statistics
 
@@ -19,11 +19,11 @@ https://jognh.github.io/CS222-Group-024-Project/
 
 ## Current State
 
-Sudoku, Wordle, Geography, and Maze are implemented and playable. Games are currently accessed individually from the homepage rather than through an automatic daily game selector.
+Sudoku, Wordle, Geography, and Heist are implemented and playable. Games are currently accessed individually from the homepage rather than through an automatic daily game selector.
 
 ## Group Members
 
 - Michael Pister — Wordle, authentication, backend, and statistics
 - Zane Finn — Geography game & UI
-- Harold Indra — Maze game
+- Harold Indra — Heist
 - John Hernandez — Sudoku and integration work
